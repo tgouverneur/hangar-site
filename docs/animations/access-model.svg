@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 260" class="aacc" role="img"><title>How a person gets rights in Hangar</title><desc>A user, or a group of a directory, gets roles. A role gives privileges and can contain other roles, whose privileges it includes. Each privilege gives one permission, such as reading the content of a repository. The rights of the person are the union of every permission reached this way.</desc>
+<style>
+.aacc{--bg:var(--hds-color-surface,#FFFFFF);--strong:var(--hds-color-border-strong,#7A8597);--ink:var(--hds-color-text,#191D24);--mute:var(--hds-color-text-muted,#4F5A6A);--pri:var(--hds-color-primary,#2A5499);--pris:var(--hds-color-primary-subtle,#EEF4FB);--acc:var(--hds-color-accent,#B85404);--ok:var(--hds-color-success,#1E7B3D);--oks:var(--hds-color-success-subtle,#E8F5EC);--crate:var(--hds-color-logo-crate,#DB6600);font-family:var(--hds-font-sans,'IBM Plex Sans Variable','IBM Plex Sans',system-ui,sans-serif)}
+@media (prefers-color-scheme:dark){.aacc{--bg:var(--hds-color-surface,#191D24);--strong:var(--hds-color-border-strong,#647083);--ink:var(--hds-color-text,#E9EDF1);--mute:var(--hds-color-text-muted,#B8C1CC);--pri:var(--hds-color-primary,#86ACDF);--pris:var(--hds-color-primary-subtle,#1A2A44);--acc:var(--hds-color-accent,#FFA54F);--ok:var(--hds-color-success,#7CD49A);--oks:var(--hds-color-success-subtle,#0F2A19);--crate:var(--hds-color-logo-crate,#FF8B22)}}
+@media (prefers-reduced-motion:reduce){.aacc *{animation:none!important}}
+.aacc text{fill:var(--ink);font-size:13px}
+.aacc .sm{font-size:11px;fill:var(--mute)}
+.aacc .mono{font-family:var(--hds-font-mono,'IBM Plex Mono',ui-monospace,monospace);font-size:11px}
+.aacc .b{font-weight:600}
+.aacc .wire{fill:none;stroke:var(--strong);stroke-width:1.5}
+.aacc .arrow{fill:var(--strong)}
+.aacc .ok{fill:var(--oks);stroke:var(--ok);stroke-width:1.5}
+@keyframes aacc-hl{0%,100%{stroke:var(--strong);stroke-width:1.5}5%,20%{stroke:var(--acc);stroke-width:3}25%{stroke:var(--strong);stroke-width:1.5}}
+.aacc .st{fill:var(--bg);stroke:var(--strong);stroke-width:1.5;animation:aacc-hl 8s linear infinite}
+</style>
+<defs><marker id="aacc-arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L8 4L0 8z" class="arrow"/></marker></defs>
+<g><rect class="st" style="animation-delay:0s" x="10" y="40" width="130" height="64" rx="10"/><text x="75" y="68" text-anchor="middle" class="b">User alice</text><text x="75" y="88" text-anchor="middle" class="sm">local or directory</text></g>
+<g><rect class="st" style="animation-delay:0s" x="10" y="150" width="130" height="64" rx="10"/><text x="75" y="178" text-anchor="middle" class="b">Directory group</text><text x="75" y="198" text-anchor="middle" class="sm">developers</text></g>
+<path class="wire" d="M140 72H188" marker-end="url(#aacc-arr)"/>
+<path class="wire" d="M140 182C165 182 165 100 188 100" marker-end="url(#aacc-arr)"/>
+<g><rect class="st" style="animation-delay:2s" x="190" y="40" width="150" height="80" rx="10"/><text x="265" y="66" text-anchor="middle" class="b">Role demo-dev</text><text x="265" y="86" text-anchor="middle" class="sm">gives privileges,</text><text x="265" y="101" text-anchor="middle" class="sm">contains roles</text></g>
+<path class="wire" d="M265 120V158" marker-end="url(#aacc-arr)"/><text x="272" y="144" class="sm">contains</text>
+<g><rect class="st" style="animation-delay:2s" x="190" y="160" width="150" height="64" rx="10"/><text x="265" y="188" text-anchor="middle" class="b">Role hangar-anonymous</text><text x="265" y="208" text-anchor="middle" class="sm">built in</text></g>
+<path class="wire" d="M340 72H388" marker-end="url(#aacc-arr)"/>
+<path class="wire" d="M340 192H388" marker-end="url(#aacc-arr)"/>
+<g><rect class="st" style="animation-delay:4s" x="390" y="40" width="160" height="64" rx="10"/><text x="470" y="66" text-anchor="middle" class="b">Privilege</text><text x="470" y="86" text-anchor="middle" class="mono">deploy:read</text></g>
+<g><rect class="st" style="animation-delay:4s" x="390" y="160" width="160" height="64" rx="10"/><text x="470" y="186" text-anchor="middle" class="b">Privileges</text><text x="470" y="206" text-anchor="middle" class="mono">search:read …</text></g>
+<path class="wire" d="M550 72C575 72 575 120 598 120" marker-end="url(#aacc-arr)"/>
+<path class="wire" d="M550 192C575 192 575 150 598 150" marker-end="url(#aacc-arr)"/>
+<rect class="ok" x="600" y="95" width="130" height="80" rx="10"/><text x="665" y="125" text-anchor="middle" class="b">Rights of alice</text><text x="665" y="145" text-anchor="middle" class="sm">the union of every</text><text x="665" y="160" text-anchor="middle" class="sm">permission reached</text>
+<text x="10" y="248" class="sm">People get roles, never privileges directly; a directory group mapped to a role gives it to all its members.</text>
+</svg>
