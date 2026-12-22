@@ -123,8 +123,6 @@ sign-in page instead.
 
 ## Connect a client {#home-connect}
 
-![The window "Find the address of a repository"](../images/using/home-and-navigation/home-connect.png)
-
 The quick action **Connect a client** opens the window **Find the address of a repository**, which explains in two
 steps how to point a build tool at Hangar:
 

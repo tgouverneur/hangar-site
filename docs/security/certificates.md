@@ -85,8 +85,6 @@ The certificate as text, from `-----BEGIN CERTIFICATE-----` to `-----END CERTIFI
 
 ## Certificate {#access-ssl-certificate}
 
-![A trusted certificate](../images/security/certificates/access-ssl-certificate.png)
-
 ### What it shows
 
 **Subject**, **Issuer**, **Serial number**, **Valid from**, **Valid until**, **SHA-1 fingerprint**.
