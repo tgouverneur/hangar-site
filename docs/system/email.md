@@ -17,6 +17,8 @@ sending is off until you turn it on here.
 
 Operations > Server settings > **Email server**.
 
+![The Email server screen with its settings and the test email.](../images/system/email/email-server.png)
+
 ### Fields {#email-server-fields}
 
 | Field | Meaning |

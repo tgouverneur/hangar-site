@@ -14,6 +14,8 @@ storage and when to choose each.
 
 Repositories > Storage > **Blob stores**.
 
+![The Blob stores list with the kind, status and usage of each storage.](../images/storage/blob-stores/blob-stores.png)
+
 | Column | Meaning |
 |---|---|
 | Name | The name repositories use to choose the storage. |
@@ -36,6 +38,8 @@ When the list is empty: "No storage defined yet."
 
 Select **New storage**, choose the **Kind**, then fill in the settings. **Create storage** saves it: "Storage {name}
 created". An S3 bucket that does not exist yet is created at that moment.
+
+![The New storage form, before the kind is chosen.](../images/storage/blob-stores/blob-store-new.png)
 
 ### Name {#blob-store-name}
 
@@ -143,6 +147,8 @@ health check **Storage usage alerts** on the [Status](../support/status.md) scre
 ## Change a storage {#blob-store-edit}
 
 Click a storage in the list. The page "Edit {name}" shows its settings, without Kind and Name.
+
+![The page of a group storage: its members and spread rule.](../images/storage/blob-stores/blob-store-edit.png)
 
 "Saving pauses this storage for a moment. Wrong settings can leave it unusable." **Save** asks "Save storage settings?":
 the storage pauses briefly while the new settings apply. **Files are not moved**: if you change the path, the bucket or

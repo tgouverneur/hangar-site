@@ -15,6 +15,8 @@ capability (there is one public address); others allow several (you may send web
 
 Operations > Server settings > **Capabilities** lists every capability of the server.
 
+![The Capabilities list with the kind, state, group and summary of each capability.](../images/system/capabilities/capabilities.png)
+
 | Column | What it shows |
 |---|---|
 | Kind | The kind of capability, for example "Global webhook". |
@@ -37,6 +39,8 @@ When the list is empty: "No capability yet."
 2. Fill in the settings. Required ones are marked.
 3. Select **Create capability**. The capability is turned on at once.
 
+![The New capability screen: choose the kind, then fill in its settings.](../images/system/capabilities/capability-new.png)
+
 ### Errors you may see {#capability-new-errors}
 
 - "A capability of kind '{kind}' already exists. Only one is allowed." The kind allows a single capability: open the
@@ -49,6 +53,8 @@ When the list is empty: "No capability yet."
 ## Capability page {#capability}
 
 The heading reads "{kind} - {summary}". The page has two parts.
+
+![The page of the Audit trail capability: overview and settings.](../images/system/capabilities/capability.png)
 
 **Overview** shows the kind, the summary, the state, the group, the **Status** text (what the capability is doing now, or
 why it waits) and **About** (what the kind is for). "Not set" means the value is empty.

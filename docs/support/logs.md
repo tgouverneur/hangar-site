@@ -14,6 +14,8 @@ even the files of an instance that is stopped.
 
 Operations > Logs > **Log files**.
 
+![The Log files screen: the instance chosen, and its log files with their size and date.](../images/support/logs/log-files.png)
+
 Choose the **Instance**: the one that answered your page is chosen first, a stopped one is marked "(stopped)". The
 table lists its files with their **File** name, **Size** and **Modified** date; type in **Filter the file names** to
 find one. Click a file to read it.
@@ -35,6 +37,8 @@ When the instance has none yet: "This instance has no log file yet."
 ## Read a log file {#log-file}
 
 The page "Log file {name}" shows the end of the file.
+
+![A log file: the end of hangar.log, with the Show and Refresh choices and the marker line.](../images/support/logs/log-file.png)
 
 ### Show {#log-file-show}
 
@@ -60,6 +64,8 @@ Operations > Logs > **Log levels** lists the loggers that have a level of their 
 like its code (`be.civadis.hangar.stockage` for storage, for example); the level says which messages it writes, from the
 least to the most: `OFF`, `ERROR`, `WARN`, `INFO`, `DEBUG`, `TRACE`. A logger without its own level takes the level of
 the closest logger above it in the name.
+
+![The Log levels screen: loggers with their level and who set it.](../images/support/logs/log-levels.png)
 
 The levels are the same on every instance and are kept when instances restart.
 

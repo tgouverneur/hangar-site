@@ -15,6 +15,8 @@ each one runs the whole application behind the load balancer. When an instance s
 Operations > **Nodes** shows, at the top, the [read-only mode](read-only-mode.md) of the cluster, then one card per
 instance.
 
+![The Nodes screen: read-only mode at the top, then one card per instance.](../images/system/nodes/nodes.png)
+
 | Field | Meaning |
 |---|---|
 | Name | The name shown everywhere in Hangar for this instance: its instance name if you gave one, else its node name. |

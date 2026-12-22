@@ -14,6 +14,8 @@ and roles, the list of components and files, tasks, the state of the cluster.
 
 Repositories > Storage > **Data store** shows how the instances connect to the database. It is read-only.
 
+![The Database screen: connection settings, read-only.](../images/storage/database/data-store.png)
+
 | Field | Meaning |
 |---|---|
 | Connection address | The JDBC address of the database, for example `jdbc:postgresql://db.example.org:5432/hangar`. |

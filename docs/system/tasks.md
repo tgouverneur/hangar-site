@@ -18,6 +18,8 @@ run at the same time. Starting or stopping a task works from any instance.
 
 Operations > **Tasks** lists the tasks you may see.
 
+![The Scheduled tasks list with the state, frequency and last outcome of each task.](../images/system/tasks/tasks.png)
+
 | Column | What it shows |
 |---|---|
 | Name | The name you gave the task. |
@@ -40,6 +42,8 @@ When the list is empty: "No scheduled task yet, or you are not allowed to see th
 the formats turned on in your installation. "Script tasks cannot be created on this server." is shown because Hangar
 does not run scripts on the server.
 
+![Choose a task kind: the list of kinds a new task can have.](../images/system/tasks/task-kinds.png)
+
 | Kind | What it does |
 |---|---|
 | Repository cleanup | Applies the cleanup policies of the repositories. |
@@ -61,6 +65,8 @@ does not run scripts on the server.
 
 The page "New task: {kind}" has the settings common to every task, the settings of the kind, and the frequency.
 Select **Create**; "Task {name} has been created." confirms it and the list opens with the new task.
+
+![The form of a new task: common settings, settings of the kind, and frequency.](../images/system/tasks/task-new.png)
 
 ### Active {#task-active}
 
@@ -127,6 +133,8 @@ Nothing is saved when one of these appears.
 ## Task page {#task}
 
 Click a task in the list. The page has two tabs.
+
+![The page of a task: Overview and Settings tabs, with Start now and Remove task.](../images/system/tasks/task.png)
 
 **Overview**: Identifier, Name, Kind, State, Frequency, Next start, Last start, Last outcome.
 

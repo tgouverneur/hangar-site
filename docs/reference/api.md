@@ -19,6 +19,8 @@ not through this API.
 Operations > Server settings > **API**: "Learn how to use Hangar from scripts and tools." It shows the interactive
 reference of the API of your version, grouped by subject.
 
+![The API screen: the operations of the API grouped by subject, with Find an operation.](../images/reference/api/api.png)
+
 ### Find an operation {#api-find}
 
 Type part of a name, a path or a description ("By name, path or description"); only the matching operations stay

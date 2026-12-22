@@ -15,6 +15,8 @@ anywhere: you download the data and decide whom to give it to.
 
 Operations > Support > **Support ZIP** shows one card per instance of the cluster.
 
+![The Support ZIP screen: one card per instance, with Build new ZIP.](../images/support/support-bundle/support-zip.png)
+
 | On a card | Meaning |
 |---|---|
 | Running, Stopped | The state of the instance. A stopped instance cannot build an archive: "Instance stopped: no ZIP can be built". |
@@ -83,6 +85,8 @@ out, for example `{"jmx": false, "archivedLogsDays": 2}`.
 
 Operations > Support > **System information** shows, for the chosen **Instance**, the versions, settings and
 environment of that instance, in sections:
+
+![The System information screen of an instance, values masked.](../images/support/support-bundle/system-information.png)
 
 | Section | Holds |
 |---|---|

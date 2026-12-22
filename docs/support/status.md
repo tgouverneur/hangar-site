@@ -11,6 +11,8 @@ order: 10
 
 Operations > **Status** shows one card per instance of the cluster, then the checks of the instance you select.
 
+![The Status screen: one card per instance, and the health checks of the selected one.](../images/support/status/status.png)
+
 ### Instance cards {#status-instances}
 
 | Field | Meaning |
