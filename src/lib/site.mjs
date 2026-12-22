@@ -1,0 +1,46 @@
+// What every page of the site needs to know, read at build time from the copies of outils/synchroniser.mjs.
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import YAML from 'yaml';
+
+export const RACINE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+export const DOCS = path.join(RACINE, 'docs');
+
+const chart = YAML.parse(fs.readFileSync(path.join(RACINE, 'vendor/deploiement/Chart.yaml'), 'utf8'));
+
+/** Hangar version the site describes: the chart's appVersion (chart version = Hangar version, RG-INSTALLATION-001). */
+export const VERSION = String(chart.appVersion ?? chart.version);
+/** Lowest Kubernetes version the chart accepts, as "1.29". */
+export const KUBE_VERSION = (String(chart.kubeVersion ?? '').match(/(\d+\.\d+)/) || [, '?'])[1];
+/** Address of the site. Domain to be decided (D-030, D-034): the local preview address until then. */
+export const SITE_URL = (process.env.HANGAR_SITE_URL || 'http://127.0.0.1:4321').replace(/\/+$/, '');
+
+/** Release files present in this build (outils/preparer.mjs). */
+export const INSTALLER_SERVED = fs.existsSync(path.join(RACINE, 'public/install.sh'));
+export const VERSIONS_FILE = (() => {
+  const p = path.join(RACINE, 'public/releases/versions.json');
+  return fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')) : null;
+})();
+
+/** Documentation pages that are the installation guides: served at /install/<name> (one source, docs/install/). */
+export const GUIDES = ['install/kubernetes', 'install/vm', 'install/upgrade', 'install/uninstall', 'install/troubleshooting'];
+
+/** Values replaced in the Markdown sources at build time (docs/README.md). */
+export const JETONS = {
+  '{{VERSION}}': VERSION,
+  '{{KUBE_VERSION}}': KUBE_VERSION,
+  '{{SITE_URL}}': SITE_URL,
+};
+export function remplacerJetons(texte) {
+  let t = texte;
+  for (const [k, v] of Object.entries(JETONS)) t = t.replaceAll(k, v);
+  return t;
+}
+
+/** Site address of a documentation entry id ("install/vm", "security/index", "getting-started/index"). */
+export function adresseDoc(id) {
+  const propre = id.replace(/(^|\/)index$/, '');
+  if (GUIDES.includes(propre)) return `/${propre}`;
+  return propre ? `/docs/${propre}` : '/docs';
+}

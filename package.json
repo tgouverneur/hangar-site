@@ -1,0 +1,29 @@
+{
+  "name": "hangar-site",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Hangar web site: installation guides (Kubernetes, VM), upgrade guide, guide for assistants, product documentation (X-012, X-013, X-015).",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=20.3.0"
+  },
+  "scripts": {
+    "sync": "node outils/synchroniser.mjs",
+    "sync:check": "node outils/synchroniser.mjs --check",
+    "prebuild": "node outils/synchroniser.mjs && node outils/preparer.mjs",
+    "build": "ASTRO_TELEMETRY_DISABLED=1 astro build",
+    "postbuild": "node outils/verifier-site.mjs",
+    "preview": "ASTRO_TELEMETRY_DISABLED=1 astro preview --host 127.0.0.1 --port 4321",
+    "dev": "ASTRO_TELEMETRY_DISABLED=1 astro dev --host 127.0.0.1",
+    "test:e2e": "playwright test",
+    "check": "npm run sync:check && npm run build"
+  },
+  "dependencies": {
+    "astro": "5.18.2",
+    "yaml": "2.9.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1"
+  }
+}

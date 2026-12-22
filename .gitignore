@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.astro/
+test-results/
+playwright-report/
+# Copied at build time from the release output (outils/preparer.mjs): never committed.
+public/install.sh
+public/install.sh.sha256
+public/releases/

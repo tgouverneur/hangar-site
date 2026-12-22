@@ -1,0 +1,27 @@
+---
+import Logo from './Logo.astro';
+import ThemeSwitch from './ThemeSwitch.astro';
+
+const ici = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const liens = [
+  { href: '/install/kubernetes', texte: 'Kubernetes' },
+  { href: '/install/vm', texte: 'VM' },
+  { href: '/install/upgrade', texte: 'Upgrade' },
+  { href: '/install/troubleshooting', texte: 'Troubleshooting' },
+  { href: '/docs', texte: 'Docs' },
+];
+const courant = (href: string) => ici === href || (href === '/docs' && ici.startsWith('/docs/'));
+---
+<header class="site-header">
+  <div class="site-wrap">
+    <Logo />
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        {liens.map((l) => (
+          <li><a href={l.href} aria-current={courant(l.href) ? 'page' : undefined}>{l.texte}</a></li>
+        ))}
+      </ul>
+    </nav>
+    <ThemeSwitch />
+  </div>
+</header>

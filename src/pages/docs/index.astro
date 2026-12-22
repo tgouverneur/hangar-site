@@ -1,0 +1,47 @@
+---
+// Documentation home: every page of docs/, by section. Pages are written by the AIDE lots (D-033).
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { adresseDoc, VERSION } from '../../lib/site.mjs';
+
+const docs = (await getCollection('docs')).sort(
+  (a, b) => a.data.order - b.data.order || a.data.title.localeCompare(b.data.title),
+);
+const rubriques = new Map<string, typeof docs>();
+for (const e of docs) {
+  const r = e.id.split('/')[0];
+  if (!rubriques.has(r)) rubriques.set(r, []);
+  rubriques.get(r)!.push(e);
+}
+const ORDRE = ['getting-started', 'install', 'using', 'clients', 'repositories', 'storage', 'security', 'system', 'support', 'reference'];
+const triees = [...rubriques.entries()].sort((a, b) => {
+  const ia = ORDRE.indexOf(a[0]);
+  const ib = ORDRE.indexOf(b[0]);
+  return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a[0].localeCompare(b[0]);
+});
+const titre = (r: string) => r.replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase());
+---
+<Base title="Documentation" description={`Documentation of Hangar ${VERSION}: installation, use, administration.`}>
+  <div class="site-wrap">
+    <header class="page-head">
+      <p class="eyebrow">Documentation · Hangar {VERSION}</p>
+      <h1>Documentation</h1>
+      <p class="summary">The same documentation is built into Hangar: open it there from the Help menu, even without an Internet connection.</p>
+    </header>
+    <div class="prose">
+      {triees.map(([r, pages]) => (
+        <section>
+          <h2 id={r}>{titre(r)}</h2>
+          <ul class="doc-list">
+            {pages.map((e) => (
+              <li>
+                <a href={adresseDoc(e.id)}>{e.data.title}</a>
+                <p>{e.data.summary}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  </div>
+</Base>

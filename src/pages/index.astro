@@ -1,0 +1,78 @@
+---
+// Home page (F-INSTALLATION-028, RG-INSTALLATION-036): what Hangar is, its formats, two ways to install it.
+import Base from '../layouts/Base.astro';
+import HeroArt from '../components/HeroArt.astro';
+import { SITE_URL, VERSION, KUBE_VERSION } from '../lib/site.mjs';
+
+const formats = ['maven', 'apt', 'raw', 'docker', 'npm', 'pypi', 'helm'];
+---
+<Base title="Hangar" description="Hangar is a self-hosted artifact repository manager, with no usage limits. Install it on Kubernetes or on a VM.">
+  <section class="hero">
+    <div class="site-wrap">
+      <div>
+        <p class="eyebrow">Hangar {VERSION}</p>
+        <h1>A self-hosted artifact repository manager, with no usage limits.</h1>
+        <p class="lead">Store, proxy and share your packages and images on your own servers: one place for every build.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="/install/kubernetes">Install on Kubernetes</a>
+          <a class="btn btn-secondary" href="/install/vm">Install on a VM</a>
+        </div>
+      </div>
+      <HeroArt />
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="formats">
+    <div class="site-wrap">
+      <h2 id="formats">Formats</h2>
+      <p class="intro">Hosted, proxy and group repositories for each of them.</p>
+      <ul class="formats">
+        {formats.map((f) => <li>{f}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="install">
+    <div class="site-wrap">
+      <h2 id="install">Choose how to install it</h2>
+      <p class="intro">Both end the same way: you open Hangar in your browser and a setup assistant makes it ready and secure. No default account, no default password.</p>
+      <div class="paths">
+        <article class="path-card">
+          <h3>Install on Kubernetes</h3>
+          <p>The official Helm chart runs the servers and the screens, two replicas each, on your cluster.</p>
+          <p class="needs"><strong>You need:</strong> Kubernetes {KUBE_VERSION} or later, an Ingress with a certificate, PostgreSQL 17 or later, an S3 bucket or a shared volume.</p>
+          <div class="cmd copyable"><pre><code>helm install hangar oci://registry.example.org/charts/hangar --version {VERSION} -f values.yaml</code></pre></div>
+          <a class="btn btn-primary" href="/install/kubernetes">Kubernetes guide</a>
+        </article>
+        <article class="path-card">
+          <h3>Install on a VM</h3>
+          <p>One command installs Hangar, its PostgreSQL database and an HTTPS proxy, as a system service.</p>
+          <p class="needs"><strong>You need:</strong> Debian 12 or 13, or Ubuntu 22.04 or 24.04, 2 CPUs, 4 GB of memory, 20 GB free.</p>
+          <div class="cmd copyable"><pre><code>curl -fsSL {SITE_URL}/install.sh | sudo bash -s -- --versions-url {SITE_URL}/releases/versions.json</code></pre></div>
+          <a class="btn btn-primary" href="/install/vm">VM guide</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="claude">
+    <div class="site-wrap">
+      <div class="claude-box copyable">
+        <h2 id="claude">Installing with Claude? Give it this address.</h2>
+        <p>One page holds everything an assistant needs to install Hangar for you: the questions to ask, the commands, the checks. You finish the setup yourself, in your browser.</p>
+        <pre><code>{SITE_URL}/install-hangar.md</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="more">
+    <div class="site-wrap">
+      <h2 id="more">After the installation</h2>
+      <ul class="links-grid">
+        <li><a href="/install/upgrade"><strong>Upgrade</strong><span>One click in Hangar on a VM, with a backup and an automatic way back; helm upgrade on Kubernetes.</span></a></li>
+        <li><a href="/install/troubleshooting"><strong>Troubleshooting</strong><span>What the installer and the chart answer, and what to do.</span></a></li>
+        <li><a href="/docs"><strong>Documentation</strong><span>The same documentation as in Hangar's Help menu.</span></a></li>
+      </ul>
+    </div>
+  </section>
+</Base>

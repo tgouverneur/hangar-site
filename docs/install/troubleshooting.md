@@ -1,0 +1,127 @@
+---
+title: Troubleshooting
+summary: What the installer and the chart answer when something is wrong, and what to do about it.
+screens: []
+order: 50
+---
+
+Every refusal of the installer and of the chart names what is wrong. Nothing is changed when the installer or the chart
+refuses: fix the cause, then run the same command again.
+
+## 1. On a VM {#vm}
+
+The installer writes what it did in `/var/log/hangar/installer.log` (never a password or a token), and Hangar writes its own
+logs in the journal of the `hangar` service:
+
+```sh
+sudo tail -n 50 /var/log/hangar/installer.log
+journalctl -u hangar --since "1 hour ago"
+sudo /opt/hangar/bin/install.sh status
+```
+
+### The most frequent answers {#vm-frequent}
+
+| The installer says | What to do |
+|---|---|
+| `Run this installer as root (sudo).` | Run it with `sudo`. |
+| `Unsupported system …` | Use Debian 12 or 13, or Ubuntu 22.04 or 24.04. `--force` tries anyway. |
+| `Port 443 is already used by …` | Stop the program it names, or choose other ports with `--http-port` and `--https-port`. |
+| `Hangar is already installed (version …). Use 'update' or 'uninstall'.` | Hangar is there: [upgrade](upgrade.md#vm) it, or [uninstall](uninstall.md#vm) it first. |
+| `Docker … is too old (24 or later needed).` | Update Docker yourself, then run the installer again. |
+| `Hangar did not become healthy in 300 s. See: journalctl -u hangar` | Hangar is left running for you to look at: read the journal. A slow disk or too little memory are the usual causes. |
+| `Another installer action is running (pid …).` | Wait for it to end. |
+| `No address for the versions file: use --versions-url <url>.` | Give the address of the versions file with `--versions-url`. |
+| `Cannot read the versions file at …` | Check the address (`--versions-url`) and the outbound proxy (`--proxy`). |
+
+### Lost the setup token? {#vm-token}
+
+The installer shows the token once. As long as the setup is not finished, the server writes it in its log when it starts:
+
+```sh
+cd /opt/hangar/current && sudo docker compose -p hangar logs backend | grep -i 'setup token'
+```
+
+### The browser warns about the certificate {#vm-certificate}
+
+Until you upload your own certificate in the setup assistant, the proxy uses a temporary self-signed one, valid 30 days, and
+browsers warn about it. Upload a certificate for your host name in the assistant, or later from the HTTPS settings of Hangar:
+the proxy uses it within a few seconds, without cutting open connections. A certificate whose key does not match is
+refused, and the previous one stays in place.
+
+### Every message of the installer {#vm-messages}
+
+<!-- generated:installer-errors -->
+- `Run this installer as root (sudo).`
+- `Another installer action is running (pid <…>).`
+- `Confirmation needed: run again with --yes.`
+- `Not confirmed. Nothing was changed.`
+- `--docker-ports: use <first>-<last>, for example 18000-18019.`
+- `--hostname: not a valid host name: <…>`
+- `--http-port, --https-port: use a port number.`
+- `--docker-ports: use a range of 1 to 100 ports, for example 18000-18019.`
+- `--data-dir: use an absolute path.`
+- `--version: use X.Y.Z.`
+- `--to: use X.Y.Z.`
+- `No address for the versions file: use --versions-url <url>.`
+- `Cannot read the versions file at <…>: <…>.`
+- `systemd is not running on this machine.`
+- `Unsupported system <…> <…> (<…>). Supported: Debian 12, 13; Ubuntu 22.04, 24.04 (amd64, arm64).`
+- `Hangar needs at least 2 GB of memory; this machine has <…> MB.`
+- `Hangar needs 20 GB free under <…>; there are <…> GB.`
+- `Port <…> is already used<…>.`
+- `Hangar is already installed (version <…>). Use 'update' or 'uninstall'.`
+- `<…> problem(s) found. Nothing was changed.`
+- `Docker is installed but does not answer. Start it, then run the installer again.`
+- `Docker <…> is too old (24 or later needed). Update it, then run the installer again.`
+- `The Docker Compose plugin (v2) is missing. Install it, then run the installer again.`
+- `Docker is missing. Install Docker 24 or later with the Compose plugin, then run the installer again.`
+- `Docker was installed but 'docker compose' does not work.`
+- `The images of Hangar <…> could not be downloaded or do not match the versions file. Nothing was installed.`
+- `The installer of Hangar <…> could not be downloaded or its checksum is wrong.`
+- `Hangar could not be started. See: journalctl -u hangar`
+- `Hangar did not become healthy in <…> s. See: journalctl -u hangar`
+- `No update request.`
+- `Refused update request: <…>.`
+- `Hangar is not installed. Use 'install'.`
+- `Backup failed: <…>. Nothing was changed.`
+- `Hangar is not installed.`
+- `Nothing to roll back to.`
+- `Backup failed: <…>.`
+<!-- /generated:installer-errors -->
+
+## 2. On Kubernetes {#kubernetes}
+
+```sh
+kubectl -n hangar get pods
+kubectl -n hangar describe pod -l app.kubernetes.io/component=backend
+kubectl -n hangar logs -l app.kubernetes.io/component=backend --tail=100
+```
+
+### The chart refuses the values {#chart-refused}
+
+`helm install` and `helm upgrade` stop before creating anything, with one of these messages. Each one names the value to set:
+
+<!-- generated:chart-errors -->
+- `docker.portRange must be written first-last, for example 18000-18019.`
+- `docker.portRange must be two ports between 1024 and 65535, the first not above the last.`
+- `docker.portRange holds 100 ports at most.`
+- `Set image.registry: no public registry is configured yet.`
+- `Put the database password in a Secret and set database.existingSecret.`
+- `Set database.host: Hangar needs your PostgreSQL 17 database.`
+- `Put the S3 keys in a Secret (keys accessKey and secretKey) and set storage.s3.existingSecret.`
+- `Set storage.s3.bucket.`
+- `A file blob store shared by several replicas needs a ReadWriteMany volume.`
+- `Set ingress.host: the public host name of Hangar, for example hangar.example.org.`
+<!-- /generated:chart-errors -->
+
+### Other cases {#kubernetes-frequent}
+
+| What you see | What to do |
+|---|---|
+| The servers do not become ready, and their log says that the database is too old | Hangar needs PostgreSQL 17 or later. |
+| `The database was written by a newer Hangar version.` | The database was migrated by a newer version: restore the backup taken before the upgrade ([going back](upgrade.md#kubernetes-rollback)). |
+| No `Setup token` line in the logs | The pod that wrote it was replaced: as long as the setup is not finished, each server writes the token again when it starts. |
+| The setup assistant warns that the address is not in HTTPS | Give the Ingress a certificate with `ingress.tls.secretName`, or set `ingress.httpsUpstream` when HTTPS ends on a load balancer in front of it. |
+| Large uploads fail with error 413 | Allow large bodies on the Ingress: with ingress-nginx, the annotation `nginx.ingress.kubernetes.io/proxy-body-size: "0"`. |
+| `docker push` says the server gave an HTTP response to an HTTPS client | The docker ports have no certificate: set `docker.tls.secretName`, or list them in `insecure-registries` of the docker client. |
+| `helm test` fails | It names the check that failed: the home page of the screens, or the health check of the servers. Look at the pods of that part. |

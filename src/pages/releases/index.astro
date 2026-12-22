@@ -1,0 +1,40 @@
+---
+// Releases of Hangar, from the public versions file (/releases/versions.json, RG-INSTALLATION-031), when this build has it.
+import Base from '../../layouts/Base.astro';
+import { VERSIONS_FILE } from '../../lib/site.mjs';
+
+type Release = { version: string; date: string; channel: string; security?: boolean; minimumFrom?: string };
+const releases: Release[] = VERSIONS_FILE ? [...VERSIONS_FILE.releases].reverse() : [];
+---
+<Base title="Releases" description="Versions of Hangar, with their notes and the version each one can be reached from.">
+  <div class="site-wrap">
+    <header class="page-head">
+      <p class="eyebrow">Releases</p>
+      <h1>Releases</h1>
+      <p class="summary">
+        Every published version of Hangar. Hangar reads the same list,
+        {VERSIONS_FILE ? <a href="/releases/versions.json">versions.json</a> : <code>versions.json</code>}, to tell its
+        administrators about a new version.
+      </p>
+    </header>
+    <div class="prose">
+      {releases.length === 0 ? (
+        <p>No version is published yet.</p>
+      ) : (
+        <table>
+          <thead><tr><th>Version</th><th>Date</th><th>Update from</th><th>Notes</th></tr></thead>
+          <tbody>
+            {releases.map((r) => (
+              <tr>
+                <td><a href={`/releases/${r.version}`}>{r.version}</a>{r.version === VERSIONS_FILE?.latest && ' (latest)'}{r.security && ' · security fix'}</td>
+                <td>{r.date}</td>
+                <td>{r.minimumFrom ?? ''} or later</td>
+                <td><a href={`/releases/${r.version}`}>Notes</a></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </div>
+  </div>
+</Base>

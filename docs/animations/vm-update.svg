@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 280" class="aupd" role="img"><title>How an update runs on the VM</title><desc>An update backs up the database, the settings and the keys, stops Hangar behind a maintenance page, starts the new version, which migrates the database, and checks its health for 300 seconds at most. If the check fails, the backup is restored and the previous version starts again.</desc>
+<style>
+.aupd{--bg:var(--hds-color-surface,#FFFFFF);--sunk:var(--hds-color-surface-sunken,#E9EDF1);--line:var(--hds-color-border,#D6DCE3);--strong:var(--hds-color-border-strong,#7A8597);--ink:var(--hds-color-text,#191D24);--mute:var(--hds-color-text-muted,#4F5A6A);--pri:var(--hds-color-primary,#2A5499);--pris:var(--hds-color-primary-subtle,#EEF4FB);--acc:var(--hds-color-accent,#B85404);--accs:var(--hds-color-accent-subtle,#FFF4E8);--ok:var(--hds-color-success,#1E7B3D);--oks:var(--hds-color-success-subtle,#E8F5EC);--bad:var(--hds-color-danger,#C2271B);--bads:var(--hds-color-danger-subtle,#FDECEA);--crate:var(--hds-color-logo-crate,#DB6600);--roof:var(--hds-color-logo-roof,#22447D);--onpri:var(--hds-color-on-primary,#FFFFFF);font-family:var(--hds-font-sans,'IBM Plex Sans Variable','IBM Plex Sans',system-ui,sans-serif)}
+@media (prefers-color-scheme:dark){.aupd{--bg:var(--hds-color-surface,#191D24);--sunk:var(--hds-color-surface-sunken,#0B0D11);--line:var(--hds-color-border,#2A303A);--strong:var(--hds-color-border-strong,#647083);--ink:var(--hds-color-text,#E9EDF1);--mute:var(--hds-color-text-muted,#B8C1CC);--pri:var(--hds-color-primary,#86ACDF);--pris:var(--hds-color-primary-subtle,#1A2A44);--acc:var(--hds-color-accent,#FFA54F);--accs:var(--hds-color-accent-subtle,#33220F);--ok:var(--hds-color-success,#7CD49A);--oks:var(--hds-color-success-subtle,#0F2A19);--bad:var(--hds-color-danger,#FF958B);--bads:var(--hds-color-danger-subtle,#3A1411);--crate:var(--hds-color-logo-crate,#FF8B22);--roof:var(--hds-color-logo-roof,#86ACDF);--onpri:var(--hds-color-on-primary,#0D1B31)}}
+@media (prefers-reduced-motion:reduce){.aupd *{animation:none!important}}
+.aupd text{fill:var(--ink);font-size:13px}
+.aupd .sm{font-size:11px;fill:var(--mute)}
+.aupd .b{font-weight:600}
+.aupd .box{fill:var(--bg);stroke:var(--strong);stroke-width:1.5}
+.aupd .wire{fill:none;stroke:var(--strong);stroke-width:1.5}
+.aupd .ext{fill:var(--bg);stroke:var(--strong);stroke-width:1.5;stroke-dasharray:5 4}
+@keyframes aupd-hl{0%,100%{stroke:var(--strong);stroke-width:1.5}4%,16%{stroke:var(--acc);stroke-width:3}20%{stroke:var(--strong);stroke-width:1.5}}
+@keyframes aupd-crate{0%{transform:translate(70px,0)}20%{transform:translate(70px,0)}25%{transform:translate(215px,0)}40%{transform:translate(215px,0)}45%{transform:translate(360px,0)}60%{transform:translate(360px,0)}65%{transform:translate(505px,0)}80%{transform:translate(505px,0)}85%,100%{transform:translate(650px,0)}}
+.aupd .st{fill:var(--bg);stroke:var(--strong);stroke-width:1.5;animation:aupd-hl 10s linear infinite}
+.aupd .ok{fill:var(--oks);stroke:var(--ok);stroke-width:1.5}
+.aupd .bad{fill:var(--bads);stroke:var(--bad);stroke-width:1.5;stroke-dasharray:5 4}
+.aupd .badw{fill:none;stroke:var(--bad);stroke-width:1.5;stroke-dasharray:5 4}
+.aupd .crate{fill:var(--crate);animation:aupd-crate 10s cubic-bezier(.65,0,.35,1) infinite;transform:translate(650px,0)}
+.aupd .arrow{fill:var(--strong)}
+</style>
+<defs><marker id="aupd-arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L8 4L0 8z" class="arrow" style="fill:var(--strong)"/></marker><marker id="aupd-arrb" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L8 4L0 8z" style="fill:var(--bad)"/></marker></defs>
+<g><rect class="st" style="animation-delay:0s" x="10" y="50" width="120" height="84" rx="10"/><text x="70" y="80" text-anchor="middle" class="b">Back up</text><text x="70" y="99" text-anchor="middle" class="sm">database, settings,</text><text x="70" y="114" text-anchor="middle" class="sm">keys</text></g>
+<path class="wire" d="M130 92H153" marker-end="url(#aupd-arr)"/>
+<g><rect class="st" style="animation-delay:2s" x="155" y="50" width="120" height="84" rx="10"/><text x="215" y="80" text-anchor="middle" class="b">Stop</text><text x="215" y="99" text-anchor="middle" class="sm">maintenance page</text><text x="215" y="114" text-anchor="middle" class="sm">is shown</text></g>
+<path class="wire" d="M275 92H298" marker-end="url(#aupd-arr)"/>
+<g><rect class="st" style="animation-delay:4s" x="300" y="50" width="120" height="84" rx="10"/><text x="360" y="80" text-anchor="middle" class="b">Start N+1</text><text x="360" y="99" text-anchor="middle" class="sm">migrations run</text><text x="360" y="114" text-anchor="middle" class="sm">once</text></g>
+<path class="wire" d="M420 92H443" marker-end="url(#aupd-arr)"/>
+<g><rect class="st" style="animation-delay:6s" x="445" y="50" width="120" height="84" rx="10"/><text x="505" y="80" text-anchor="middle" class="b">Health check</text><text x="505" y="99" text-anchor="middle" class="sm">300 s at most</text><text x="505" y="114" text-anchor="middle" class="sm"></text></g>
+<path class="wire" d="M565 92H588" marker-end="url(#aupd-arr)"/>
+<g><rect class="ok" x="590" y="50" width="120" height="84" rx="10"/><text x="650" y="80" text-anchor="middle" class="b">Updated</text><text x="650" y="99" text-anchor="middle" class="sm">from N to N+1</text><text x="650" y="114" text-anchor="middle" class="sm">exit code 0</text></g>
+<rect class="crate" x="-9" y="26" width="18" height="18" rx="2"/>
+<text x="10" y="20" class="sm">install.sh update, or the Update button in Hangar</text>
+<path class="badw" d="M505 134V196" marker-end="url(#aupd-arrb)"/><text x="512" y="170" class="sm">fails</text>
+<rect class="bad" x="300" y="198" width="270" height="70" rx="10"/><text x="435" y="226" text-anchor="middle" class="b">Roll back by itself</text>
+<text x="435" y="246" text-anchor="middle" class="sm">restore the backup, start version N</text>
+<path class="badw" d="M300 233H232" marker-end="url(#aupd-arrb)"/>
+<rect class="box" x="10" y="198" width="220" height="70" rx="10"/><text x="120" y="226" text-anchor="middle" class="b">Version N in service</text>
+<text x="120" y="246" text-anchor="middle" class="sm">nothing lost · exit code 3</text>
+</svg>

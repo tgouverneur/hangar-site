@@ -1,0 +1,26 @@
+---
+// Installation guides (F-INSTALLATION-029 to -031): /install/kubernetes, /install/vm, /install/upgrade,
+// /install/uninstall, /install/troubleshooting. Source: docs/install/<guide>.md.
+import { getCollection } from 'astro:content';
+import Doc from '../../layouts/Doc.astro';
+import { GUIDES, INSTALLER_SERVED, SITE_URL } from '../../lib/site.mjs';
+
+export async function getStaticPaths() {
+  const docs = await getCollection('docs');
+  return docs
+    .filter((e) => GUIDES.includes(e.id))
+    .map((e) => ({ params: { guide: e.id.replace(/^install\//, '') }, props: { entry: e } }));
+}
+const { entry } = Astro.props;
+const parlerInstalleur = ['install/vm', 'install/upgrade', 'install/uninstall'].includes(entry.id);
+---
+<Doc entry={entry} guide>
+  {parlerInstalleur && !INSTALLER_SERVED && (
+    <div slot="before" class="notice notice-warning" role="note">
+      <p>
+        This copy of the site was built without a released installer: <code>{SITE_URL}/install.sh</code> is not served
+        here. Use the installer of your Hangar release.
+      </p>
+    </div>
+  )}
+</Doc>

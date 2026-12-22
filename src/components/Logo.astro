@@ -1,0 +1,15 @@
+---
+// The Hangar logo (design system, public/logo/hangar-logo.svg), inlined so that it follows the page's theme: its
+// own colours are replaced by the logo tokens (site.css, .site-logo).
+import fs from 'node:fs';
+import path from 'node:path';
+import { RACINE } from '../lib/site.mjs';
+
+const svg = fs
+  .readFileSync(path.join(RACINE, 'public/logo/hangar-logo.svg'), 'utf8')
+  .replace(/<style>[\s\S]*?<\/style>/, '')
+  .replace(/<title>[\s\S]*?<\/title>/, '')
+  .replace(/\swidth="\d+"\sheight="\d+"/, '')
+  .replace('role="img" aria-label="Hangar"', 'aria-hidden="true" focusable="false"');
+---
+<a class="site-logo" href="/" aria-label="Hangar, home page"><Fragment set:html={svg} /></a>

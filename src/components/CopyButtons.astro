@@ -1,0 +1,37 @@
+---
+// A "Copy" button on every command block of the page (RG-INSTALLATION-037).
+---
+<script is:inline>
+  (function () {
+    document.querySelectorAll('.prose pre, .copyable pre').forEach(function (pre) {
+      var bouton = document.createElement('button');
+      bouton.type = 'button';
+      bouton.className = 'copy-button';
+      bouton.textContent = 'Copy';
+      bouton.setAttribute('aria-label', 'Copy this block');
+      bouton.addEventListener('click', function () {
+        var code = pre.querySelector('code');
+        var texte = (code || pre).innerText.replace(/\n$/, '');
+        function fait(ok) {
+          bouton.textContent = ok ? 'Copied' : 'Select and copy';
+          bouton.setAttribute('data-state', ok ? 'done' : 'failed');
+          setTimeout(function () {
+            bouton.textContent = 'Copy';
+            bouton.removeAttribute('data-state');
+          }, 2000);
+        }
+        if (navigator.clipboard && window.isSecureContext !== false) {
+          navigator.clipboard.writeText(texte).then(function () { fait(true); }, function () { fait(false); });
+        } else {
+          fait(false);
+        }
+      });
+      // The button sits on a wrapper, so that it stays in place when a long command scrolls.
+      var bloc = document.createElement('div');
+      bloc.className = 'code-block';
+      pre.parentNode.insertBefore(bloc, pre);
+      bloc.appendChild(pre);
+      bloc.appendChild(bouton);
+    });
+  })();
+</script>

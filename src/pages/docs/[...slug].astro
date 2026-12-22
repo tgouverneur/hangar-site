@@ -1,0 +1,16 @@
+---
+// Product documentation (AIDE, F-AIDE-015): every page of docs/ except the installation guides (served at /install/).
+import { getCollection } from 'astro:content';
+import Doc from '../../layouts/Doc.astro';
+import { GUIDES, adresseDoc } from '../../lib/site.mjs';
+
+export async function getStaticPaths() {
+  const docs = await getCollection('docs');
+  return docs
+    .filter((e) => !GUIDES.includes(e.id))
+    .map((e) => ({ params: { slug: adresseDoc(e.id).replace(/^\/docs\/?/, '') || undefined }, props: { entry: e } }))
+    .filter((p) => p.params.slug);
+}
+const { entry } = Astro.props;
+---
+<Doc entry={entry} />

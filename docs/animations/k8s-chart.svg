@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 730 350" class="ak8s" role="img"><title>What the Hangar chart installs</title><desc>The chart installs an Ingress, two replicas of the screens and two replicas of the servers, each behind a Service, and a Secret with the encryption keys. The servers connect to the PostgreSQL database and the S3 bucket that you provide.</desc>
+<style>
+.ak8s{--bg:var(--hds-color-surface,#FFFFFF);--sunk:var(--hds-color-surface-sunken,#E9EDF1);--line:var(--hds-color-border,#D6DCE3);--strong:var(--hds-color-border-strong,#7A8597);--ink:var(--hds-color-text,#191D24);--mute:var(--hds-color-text-muted,#4F5A6A);--pri:var(--hds-color-primary,#2A5499);--pris:var(--hds-color-primary-subtle,#EEF4FB);--acc:var(--hds-color-accent,#B85404);--accs:var(--hds-color-accent-subtle,#FFF4E8);--ok:var(--hds-color-success,#1E7B3D);--oks:var(--hds-color-success-subtle,#E8F5EC);--bad:var(--hds-color-danger,#C2271B);--bads:var(--hds-color-danger-subtle,#FDECEA);--crate:var(--hds-color-logo-crate,#DB6600);--roof:var(--hds-color-logo-roof,#22447D);--onpri:var(--hds-color-on-primary,#FFFFFF);font-family:var(--hds-font-sans,'IBM Plex Sans Variable','IBM Plex Sans',system-ui,sans-serif)}
+@media (prefers-color-scheme:dark){.ak8s{--bg:var(--hds-color-surface,#191D24);--sunk:var(--hds-color-surface-sunken,#0B0D11);--line:var(--hds-color-border,#2A303A);--strong:var(--hds-color-border-strong,#647083);--ink:var(--hds-color-text,#E9EDF1);--mute:var(--hds-color-text-muted,#B8C1CC);--pri:var(--hds-color-primary,#86ACDF);--pris:var(--hds-color-primary-subtle,#1A2A44);--acc:var(--hds-color-accent,#FFA54F);--accs:var(--hds-color-accent-subtle,#33220F);--ok:var(--hds-color-success,#7CD49A);--oks:var(--hds-color-success-subtle,#0F2A19);--bad:var(--hds-color-danger,#FF958B);--bads:var(--hds-color-danger-subtle,#3A1411);--crate:var(--hds-color-logo-crate,#FF8B22);--roof:var(--hds-color-logo-roof,#86ACDF);--onpri:var(--hds-color-on-primary,#0D1B31)}}
+@media (prefers-reduced-motion:reduce){.ak8s *{animation:none!important}}
+.ak8s text{fill:var(--ink);font-size:13px}
+.ak8s .sm{font-size:11px;fill:var(--mute)}
+.ak8s .b{font-weight:600}
+.ak8s .box{fill:var(--bg);stroke:var(--strong);stroke-width:1.5}
+.ak8s .wire{fill:none;stroke:var(--strong);stroke-width:1.5}
+.ak8s .ext{fill:var(--bg);stroke:var(--strong);stroke-width:1.5;stroke-dasharray:5 4}
+@keyframes ak8s-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes ak8s-ready{from{fill:var(--strong)}to{fill:var(--ok)}}
+@keyframes ak8s-draw{from{stroke-dashoffset:300}to{stroke-dashoffset:0}}
+.ak8s .in{animation:ak8s-in .6s cubic-bezier(.2,0,0,1) both}
+.ak8s .s1{animation-delay:.3s}.ak8s .s2{animation-delay:1.1s}.ak8s .s3{animation-delay:1.9s}.ak8s .s4{animation-delay:2.7s}
+.ak8s .draw{stroke-dasharray:300;animation:ak8s-draw 1s ease-out 3.2s both}
+.ak8s .dot{fill:var(--ok);animation:ak8s-ready .4s linear both}
+.ak8s .d1{animation-delay:4.2s}.ak8s .d2{animation-delay:4.5s}.ak8s .d3{animation-delay:4.8s}.ak8s .d4{animation-delay:5.1s}
+.ak8s .cluster{fill:var(--sunk);stroke:var(--strong);stroke-width:1.5;stroke-dasharray:6 5}
+.ak8s .ing{fill:var(--pris);stroke:var(--pri);stroke-width:1.5}
+.ak8s .pod{fill:var(--bg);stroke:var(--pri);stroke-width:1.5}
+.ak8s .svc{fill:var(--pris);stroke:var(--pri);stroke-width:1.5}
+.ak8s .chip{fill:var(--accs);stroke:var(--acc);stroke-width:1.5}
+.ak8s .key{fill:var(--accs);stroke:var(--acc);stroke-width:1.2}
+</style>
+<rect class="cluster" x="110" y="40" width="440" height="304" rx="14"/>
+<text x="126" y="64" class="b">Your Kubernetes cluster</text>
+<g class="in s1"><rect class="chip" x="350" y="10" width="186" height="26" rx="13"/><text x="364" y="28" style="font-family:var(--hds-font-mono,'IBM Plex Mono',monospace);font-size:12px">helm install hangar …</text></g>
+<g><rect class="box" x="14" y="150" width="80" height="62" rx="8"/><rect x="14" y="150" width="80" height="14" rx="4" style="fill:var(--line)"/>
+<text x="54" y="190" text-anchor="middle" class="b">Users</text><text x="54" y="204" text-anchor="middle" class="sm">and clients</text></g>
+<path class="wire" d="M94 181H130"/>
+<g class="in s1"><rect class="ing" x="130" y="148" width="112" height="68" rx="10"/><text x="146" y="174" class="b">Ingress</text>
+<text x="146" y="192" class="sm">HTTPS with your</text><text x="146" y="205" class="sm">certificate</text></g>
+<g class="in s2"><text x="272" y="92" class="b">hangar-frontend · screens</text>
+<path class="wire" d="M242 168L272 124"/><rect class="svc" x="272" y="102" width="76" height="46" rx="8"/><text x="284" y="129" class="b">Service</text>
+<path class="wire" d="M348 125H366"/><g><rect class="pod" x="366" y="102" width="78" height="46" rx="8"/><text x="378" y="122" class="b">Screens</text><text x="378" y="138" class="sm">replica</text><circle class="dot d1" cx="432" cy="114" r="5"/></g><g><rect class="pod" x="452" y="102" width="78" height="46" rx="8"/><text x="464" y="122" class="b">Screens</text><text x="464" y="138" class="sm">replica</text><circle class="dot d2" cx="518" cy="114" r="5"/></g></g>
+<g class="in s3"><text x="272" y="230" class="b">hangar-backend · servers</text>
+<path class="wire" d="M242 196L272 262"/><rect class="svc" x="272" y="240" width="76" height="46" rx="8"/><text x="284" y="267" class="b">Service</text>
+<path class="wire" d="M348 263H366"/><g><rect class="pod" x="366" y="240" width="78" height="46" rx="8"/><text x="378" y="260" class="b">Server</text><text x="378" y="276" class="sm">replica</text><circle class="dot d3" cx="432" cy="252" r="5"/></g><g><rect class="pod" x="452" y="240" width="78" height="46" rx="8"/><text x="464" y="260" class="b">Server</text><text x="464" y="276" class="sm">replica</text><circle class="dot d4" cx="518" cy="252" r="5"/></g></g>
+<g class="in s4"><rect class="key" x="366" y="300" width="164" height="28" rx="6"/><text x="378" y="319" class="sm" style="fill:var(--ink)">Secret: encryption keys</text></g>
+<text x="574" y="64" class="b">Provided by you</text>
+<g><path class="ext" d="M590 104v40a62 12 0 0 0 124 0v-40"/><ellipse class="ext" cx="652" cy="104" rx="62" ry="12"/>
+<text x="652" y="136" text-anchor="middle" class="b">PostgreSQL</text><text x="652" y="152" text-anchor="middle" class="sm">17 or later</text></g>
+<g><rect class="ext" x="590" y="236" width="124" height="60" rx="8"/><text x="652" y="262" text-anchor="middle" class="b">S3 bucket</text>
+<text x="652" y="279" text-anchor="middle" class="sm">or a shared volume</text></g>
+<path class="wire draw" d="M530 252C560 252 560 140 590 140"/><path class="wire draw" d="M530 268H590"/>
+</svg>

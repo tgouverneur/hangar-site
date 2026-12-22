@@ -1,0 +1,119 @@
+#!/usr/bin/env node
+// Checks the built site (dist/), after every build (npm run build):
+//   - every link and every resource of a page leads to a file of the site, and every #anchor exists on its page;
+//   - nothing is loaded from another address (RG-INSTALLATION-035): no src, href or url() outside the site;
+//   - no forbidden word in what the pages show (hangar-deploiement/outils/mots-interdits.txt: names of the replaced
+//     application and of its publisher, placeholder text, French words);
+//   - /install-hangar.md and /llms.txt are there and well formed (RG-INSTALLATION-038, -039);
+//   - .nojekyll is there, so that a static host serves the .md files as they are.
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { SITE_URL } from '../src/lib/site.mjs';
+
+const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const dist = path.resolve(process.argv[2] || path.join(racine, 'dist'));
+const erreurs = [];
+const lister = (d) =>
+  fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? lister(path.join(d, e.name)) : [path.join(d, e.name)]));
+const fichiers = lister(dist);
+const rel = (f) => '/' + path.relative(dist, f).split(path.sep).join('/');
+
+function cible(url, depuis) {
+  const sans = url.split('#')[0].split('?')[0];
+  const absolu = sans.startsWith('/') ? sans : path.posix.join(path.posix.dirname(rel(depuis)), sans);
+  const p = path.join(dist, decodeURIComponent(absolu));
+  for (const c of [p, path.join(p, 'index.html'), p + '.html']) if (fs.existsSync(c) && fs.statSync(c).isFile()) return c;
+  return null;
+}
+const ids = new Map();
+function ancres(f) {
+  if (!ids.has(f)) ids.set(f, new Set([...fs.readFileSync(f, 'utf8').matchAll(/\sid="([^"]+)"/g)].map((m) => m[1])));
+  return ids.get(f);
+}
+
+const mots = fs
+  .readFileSync(path.join(racine, 'vendor/deploiement/mots-interdits.txt'), 'utf8')
+  .split('\n')
+  .map((l) => l.trim())
+  .filter((l) => l && !l.startsWith('#'));
+const motif = new RegExp(`(?<![\\p{L}\\p{N}_])(${mots.map((m) => m.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?![\\p{L}\\p{N}_])`, 'iu');
+
+for (const f of fichiers) {
+  const ext = path.extname(f);
+  if (!['.html', '.css', '.md', '.txt', '.svg', '.json', '.xml'].includes(ext)) continue;
+  let texte = fs.readFileSync(f, 'utf8');
+  if (ext === '.txt' && /OFL/.test(path.basename(f))) continue; // font licences
+  if (ext === '.html') {
+    for (const m of texte.matchAll(/\s(href|src|srcset|action|poster)="([^"]*)"/g)) {
+      const url = m[2].trim();
+      if (!url || url.startsWith('data:') || url.startsWith('mailto:')) continue;
+      if (/^[a-z][a-z0-9+.-]*:/i.test(url) || url.startsWith('//')) {
+        if (!url.startsWith(SITE_URL + '/') && url !== SITE_URL) erreurs.push(`${rel(f)}: address outside the site: ${url}`);
+        continue;
+      }
+      if (url.startsWith('#')) {
+        if (url.length > 1 && !ancres(f).has(decodeURIComponent(url.slice(1)))) erreurs.push(`${rel(f)}: anchor not found: ${url}`);
+        continue;
+      }
+      const t = cible(url, f);
+      if (!t) erreurs.push(`${rel(f)}: broken link: ${url}`);
+      else if (url.includes('#') && t.endsWith('.html')) {
+        const a = decodeURIComponent(url.split('#')[1]);
+        if (a && !ancres(t).has(a)) erreurs.push(`${rel(f)}: anchor not found: ${url}`);
+      }
+    }
+  }
+  if (ext === '.css' || ext === '.html' || ext === '.svg') {
+    for (const m of texte.matchAll(/url\(\s*['"]?([^'")]+)['"]?\s*\)/g)) {
+      if (/^(https?:)?\/\//.test(m[1])) erreurs.push(`${rel(f)}: resource outside the site: ${m[1]}`);
+    }
+    for (const m of texte.matchAll(/@import\s+(?:url\()?['"]?(https?:)?\/\//g)) erreurs.push(`${rel(f)}: import outside the site: ${m[0]}`);
+  }
+  // Forbidden words: in what is shown (text of the pages, Markdown, text files), not in the code of the page.
+  const montre =
+    ext === '.html'
+      ? texte.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, ' ')
+      : ext === '.md' || ext === '.txt'
+        ? texte
+        : '';
+  const lignes = montre.split('\n');
+  lignes.forEach((l, i) => {
+    const m = l.match(motif);
+    if (m) erreurs.push(`${rel(f)}:${i + 1}: forbidden word "${m[1]}"`);
+  });
+}
+
+function exiger(chemin, verif, message) {
+  const f = path.join(dist, chemin);
+  if (!fs.existsSync(f)) return erreurs.push(`${chemin} is missing`);
+  const t = fs.readFileSync(f, 'utf8');
+  if (verif && !verif(t)) erreurs.push(`${chemin}: ${message}`);
+}
+exiger('.nojekyll');
+exiger('index.html');
+exiger('404.html');
+exiger(
+  'install-hangar.md',
+  (t) =>
+    !/<!-- \/?generated:/.test(t) &&
+    !/\{\{[A-Z_]+\}\}/.test(t) &&
+    ['## What Hangar is', '## Rules you must follow', '## 1. Ask the person first', '## 2. Path A: install on a VM', '## 3. Path B: install on Kubernetes', '## 4. Hand over to the person', '## 5. Known problems', '## 6. Later: upgrade and uninstall'].every((s) => t.includes(s)),
+  'a section is missing, or a value or a generated-block marker was left',
+);
+exiger(
+  'llms.txt',
+  (t) => {
+    const install = t.split('## Install')[1];
+    const premier = install && install.match(/\]\(([^)]+)\)/);
+    return t.startsWith('# Hangar\n') && premier && premier[1] === `${SITE_URL}/install-hangar.md` && t.includes('\n## Docs\n');
+  },
+  'the first link of "Install" must be /install-hangar.md, then a "Docs" section',
+);
+
+if (erreurs.length) {
+  for (const e of erreurs) console.error(`error: ${e}`);
+  console.error(`site check: ${erreurs.length} problem(s) in ${dist}`);
+  process.exit(1);
+}
+console.log(`site check: ${fichiers.length} files, links, anchors, addresses and words OK`);

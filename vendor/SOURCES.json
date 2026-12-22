@@ -1,0 +1,104 @@
+{
+  "hangar-frontend": {
+    "commit": "fde99e7f19",
+    "branche": "main",
+    "modifie": false,
+    "dossier": "design-system",
+    "fichiers": [
+      {
+        "chemin": "tokens/tokens.css",
+        "sha256": "c93fb1522754707fdffdd6e8710f2e44f21d19d4177f2f8ab0a784481eaae055"
+      },
+      {
+        "chemin": "styles/base.css",
+        "sha256": "309d240005bd23ef54cf8b3abf5bb339747e7145656d4b7146ff42a705ace320"
+      },
+      {
+        "chemin": "styles/fonts.css",
+        "sha256": "d412a51e68035c4735167504f17fa04f1bfe991bb0986a86e63dec6bf7188ff0"
+      },
+      {
+        "chemin": "logo/hangar-logo.svg",
+        "sha256": "186e87fe17ed6a2495f53adbfa6b9d9ee9095ec5a8b02443d09ed1bc374fc2e4"
+      },
+      {
+        "chemin": "logo/hangar-mark.svg",
+        "sha256": "5307cb436b2ad65e4af82e3545b56853a71e9610c0811e61e7cbf56d714e7205"
+      },
+      {
+        "chemin": "logo/favicon-16.svg",
+        "sha256": "1054d259fdc22d4ae28422791e67e92605030abc4433a4904046e1b92dbd90d8"
+      },
+      {
+        "chemin": "logo/favicon-32.svg",
+        "sha256": "b2fb79fac623b4eae1c27a2cd0bf63392386f3deb95fde1813401c8aa8511630"
+      },
+      {
+        "chemin": "fonts/OFL-IBM-Plex-Mono.txt",
+        "sha256": "23b0a9d0c6d3f140a0b77e483c5cfa6bba574325ef5cb189ed9f2fec4884533f"
+      },
+      {
+        "chemin": "fonts/OFL-IBM-Plex-Sans.txt",
+        "sha256": "d0283623ef57e722fd0eb688a8041589670c608ab780cd3612d06ba6f153d3fd"
+      },
+      {
+        "chemin": "fonts/ibm-plex-mono-latin-400-normal.woff2",
+        "sha256": "7ced53420784c93cecccb7c27237594f0e41e5a7990581565f0aef8eda9e9d2f"
+      },
+      {
+        "chemin": "fonts/ibm-plex-mono-latin-600-normal.woff2",
+        "sha256": "cecb8f0bc58b996a828bc0a23e2814e4acec33f0f531adf565c0248e242061e1"
+      },
+      {
+        "chemin": "fonts/ibm-plex-sans-latin-ext-wght-normal.woff2",
+        "sha256": "d160e20920ae4d6556518d352d3af27a74e9b0de3d8fe17b1c1044fc75aa2f81"
+      },
+      {
+        "chemin": "fonts/ibm-plex-sans-latin-wght-italic.woff2",
+        "sha256": "4363757d2695c7633f98472855849f7c30528eba869d7968ee35b58c87cf14c1"
+      },
+      {
+        "chemin": "fonts/ibm-plex-sans-latin-wght-normal.woff2",
+        "sha256": "e2291e842cf5af167122a22881a740c7f2dda7716f1e8cd76680264f4a859470"
+      }
+    ]
+  },
+  "hangar-deploiement": {
+    "commit": "1ae4d26587",
+    "branche": "x012/helm",
+    "modifie": false,
+    "fichiers": [
+      {
+        "chemin": "chart/hangar/Chart.yaml",
+        "sha256": "5c334eec2918bb18c2d932cf6e8f48a6ea7c9429691d9c7bfb5918e6b9a7318e"
+      },
+      {
+        "chemin": "chart/hangar/values.yaml",
+        "sha256": "7b99216cbe448c90d6335c8779000d05b640174d36fbe149364f69e9313ca6f6"
+      },
+      {
+        "chemin": "chart/hangar/templates/NOTES.txt",
+        "sha256": "c1a3c59e61fcbcde93c4f44a6c637fe32c787fbf8b675342d6e8097255cafc67"
+      },
+      {
+        "chemin": "chart/hangar/templates/_helpers.tpl",
+        "sha256": "39a2e942d9f329fa8a50465a566d5178a781c6ffe274b898615a2809986e1548"
+      },
+      {
+        "chemin": "outils/mots-interdits.txt",
+        "sha256": "2abc81baa7ad4f45eea74dee5009e6b9cd534f9a46529be82ba1b3b60db6f331"
+      }
+    ]
+  },
+  "hangar-deploiement (installer)": {
+    "commit": "17c661248f",
+    "branche": "x012/vm",
+    "modifie": false,
+    "fichiers": [
+      {
+        "chemin": "vm/install.sh",
+        "sha256": "72c562534044ff6f652ba8d3cfad952716ac887169e602f0d860e2b33d12f3a9"
+      }
+    ]
+  }
+}

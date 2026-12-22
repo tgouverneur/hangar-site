@@ -1,0 +1,36 @@
+---
+// Notes of a version (address "notes" of the versions file): releases/notes/<X.Y.Z>.md when it exists, and what the
+// versions file says about the version.
+import { getEntry, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { VERSIONS_FILE } from '../../lib/site.mjs';
+
+export function getStaticPaths() {
+  if (!VERSIONS_FILE) return [];
+  return VERSIONS_FILE.releases.map((r: { version: string }) => ({ params: { version: r.version }, props: { release: r } }));
+}
+const { release } = Astro.props;
+const entree = await getEntry('notes', release.version);
+const Notes = entree ? (await render(entree)).Content : null;
+---
+<Base title={`Hangar ${release.version}`} description={`Notes of Hangar ${release.version}.`}>
+  <div class="site-wrap">
+    <header class="page-head">
+      <p class="eyebrow">Release · {release.date}</p>
+      <h1>Hangar {release.version}</h1>
+      <p class="summary">
+        {release.security ? 'Fixes a security issue. ' : ''}Can be reached directly from {release.minimumFrom} or later.
+      </p>
+    </header>
+    <div class="prose">
+      {Notes ? <Notes /> : <p>No notes were written for this version.</p>}
+      <h2>Files</h2>
+      <ul>
+        <li>Server image: <code>{release.images?.backend?.reference}</code> (<code>{release.images?.backend?.digest}</code>)</li>
+        <li>Screens image: <code>{release.images?.frontend?.reference}</code> (<code>{release.images?.frontend?.digest}</code>)</li>
+        {release.chart && <li>Helm chart: <code>{release.chart.reference}</code> version <code>{release.chart.version}</code></li>}
+        {release.installer && <li>VM installer: <a href={release.installer.url}>install.sh</a>, SHA-256 <code>{release.installer.sha256}</code></li>}
+      </ul>
+    </div>
+  </div>
+</Base>

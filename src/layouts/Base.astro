@@ -1,0 +1,42 @@
+---
+import '../styles/site.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import CopyButtons from '../components/CopyButtons.astro';
+import { SITE_URL } from '../lib/site.mjs';
+
+interface Props {
+  title: string;
+  description: string;
+  canonical?: string;
+}
+const { title, description, canonical } = Astro.props;
+const adresse = new URL(canonical ?? Astro.url.pathname, SITE_URL + '/').toString();
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title === 'Hangar' ? title : `${title} · Hangar`}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={adresse} />
+    <link rel="icon" type="image/svg+xml" href="/logo/favicon-32.svg" />
+    <link rel="alternate" type="text/markdown" href="/install-hangar.md" title="Installation guide for assistants" />
+    <script is:inline>
+      try {
+        var t = localStorage.getItem('hangar-site-theme');
+        if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#content">Skip to content</a>
+    <Header />
+    <main id="content" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+    <CopyButtons />
+  </body>
+</html>

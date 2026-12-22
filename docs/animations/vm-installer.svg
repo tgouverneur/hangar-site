@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 744 354" class="avm" role="img"><title>What the installer sets up on the VM</title><desc>The installer checks the system, installs Docker if needed, starts the Hangar server, the screens, PostgreSQL and an HTTPS proxy, enables the hangar service at boot, then shows the address and the setup token.</desc>
+<style>
+.avm{--bg:var(--hds-color-surface,#FFFFFF);--sunk:var(--hds-color-surface-sunken,#E9EDF1);--line:var(--hds-color-border,#D6DCE3);--strong:var(--hds-color-border-strong,#7A8597);--ink:var(--hds-color-text,#191D24);--mute:var(--hds-color-text-muted,#4F5A6A);--pri:var(--hds-color-primary,#2A5499);--pris:var(--hds-color-primary-subtle,#EEF4FB);--acc:var(--hds-color-accent,#B85404);--accs:var(--hds-color-accent-subtle,#FFF4E8);--ok:var(--hds-color-success,#1E7B3D);--oks:var(--hds-color-success-subtle,#E8F5EC);--bad:var(--hds-color-danger,#C2271B);--bads:var(--hds-color-danger-subtle,#FDECEA);--crate:var(--hds-color-logo-crate,#DB6600);--roof:var(--hds-color-logo-roof,#22447D);--onpri:var(--hds-color-on-primary,#FFFFFF);font-family:var(--hds-font-sans,'IBM Plex Sans Variable','IBM Plex Sans',system-ui,sans-serif)}
+@media (prefers-color-scheme:dark){.avm{--bg:var(--hds-color-surface,#191D24);--sunk:var(--hds-color-surface-sunken,#0B0D11);--line:var(--hds-color-border,#2A303A);--strong:var(--hds-color-border-strong,#647083);--ink:var(--hds-color-text,#E9EDF1);--mute:var(--hds-color-text-muted,#B8C1CC);--pri:var(--hds-color-primary,#86ACDF);--pris:var(--hds-color-primary-subtle,#1A2A44);--acc:var(--hds-color-accent,#FFA54F);--accs:var(--hds-color-accent-subtle,#33220F);--ok:var(--hds-color-success,#7CD49A);--oks:var(--hds-color-success-subtle,#0F2A19);--bad:var(--hds-color-danger,#FF958B);--bads:var(--hds-color-danger-subtle,#3A1411);--crate:var(--hds-color-logo-crate,#FF8B22);--roof:var(--hds-color-logo-roof,#86ACDF);--onpri:var(--hds-color-on-primary,#0D1B31)}}
+@media (prefers-reduced-motion:reduce){.avm *{animation:none!important}}
+.avm text{fill:var(--ink);font-size:13px}
+.avm .sm{font-size:11px;fill:var(--mute)}
+.avm .b{font-weight:600}
+.avm .box{fill:var(--bg);stroke:var(--strong);stroke-width:1.5}
+.avm .wire{fill:none;stroke:var(--strong);stroke-width:1.5}
+.avm .ext{fill:var(--bg);stroke:var(--strong);stroke-width:1.5;stroke-dasharray:5 4}
+@keyframes avm-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes avm-on{from{fill:var(--bg);stroke:var(--strong)}to{fill:var(--acc);stroke:var(--acc)}}
+@keyframes avm-num{from{fill:var(--mute)}to{fill:var(--onpri)}}
+.avm .vm{fill:var(--sunk);stroke:var(--strong);stroke-width:1.5}
+.avm .ring{fill:var(--acc);stroke:var(--acc);stroke-width:1.5;animation:avm-on .3s ease-out both}
+.avm .num{fill:var(--onpri);font-weight:700;animation:avm-num .3s ease-out both}
+.avm .in{animation:avm-in .6s cubic-bezier(.2,0,0,1) both}
+.avm .ctr{fill:var(--bg);stroke:var(--pri);stroke-width:1.5}
+.avm .layer{fill:var(--pris);stroke:var(--pri);stroke-width:1.5}
+.avm .term{fill:var(--ink)}
+.avm .tt{fill:var(--bg);font-family:var(--hds-font-mono,'IBM Plex Mono',monospace);font-size:12px}
+.avm .tk{fill:var(--crate);font-family:var(--hds-font-mono,'IBM Plex Mono',monospace);font-size:12px}
+.avm .t1{animation-delay:0.4s}
+.avm .t2{animation-delay:1.9s}
+.avm .t3{animation-delay:3.4s}
+.avm .t4{animation-delay:4.9s}
+.avm .t5{animation-delay:6.4s}
+</style>
+<text x="20" y="34" class="b">install.sh</text>
+<g><circle class="ring t1" cx="34" cy="70" r="14"/><text class="num t1" x="34" y="75" text-anchor="middle">1</text><text x="58" y="75">Check the system</text></g>
+<g><circle class="ring t2" cx="34" cy="128" r="14"/><text class="num t2" x="34" y="133" text-anchor="middle">2</text><text x="58" y="133">Install Docker if needed</text></g>
+<g><circle class="ring t3" cx="34" cy="186" r="14"/><text class="num t3" x="34" y="191" text-anchor="middle">3</text><text x="58" y="191">Start Hangar, PostgreSQL, proxy</text></g>
+<g><circle class="ring t4" cx="34" cy="244" r="14"/><text class="num t4" x="34" y="249" text-anchor="middle">4</text><text x="58" y="249">Enable hangar.service</text></g>
+<g><circle class="ring t5" cx="34" cy="302" r="14"/><text class="num t5" x="34" y="307" text-anchor="middle">5</text><text x="58" y="307">Show the address and token</text></g>
+<rect class="vm" x="320" y="14" width="410" height="326" rx="14"/><text x="336" y="38" class="b">Your VM · Debian or Ubuntu</text>
+<g class="in t1"><rect class="box" x="618" y="22" width="100" height="24" rx="12"/><text x="668" y="38" text-anchor="middle" class="sm">2 CPU · 4 GB</text></g>
+<g class="in t2"><rect class="layer" x="338" y="290" width="374" height="34" rx="8"/><text x="525" y="312" text-anchor="middle" class="b">Docker Engine and Compose</text></g>
+<g class="in t3"><rect class="ctr" x="338" y="186" width="86" height="92" rx="8"/><text x="381" y="222" text-anchor="middle" class="b">HTTPS</text><text x="381" y="238" text-anchor="middle" class="b">proxy</text><text x="381" y="258" text-anchor="middle" class="sm">:80 :443</text></g>
+<g class="in t3" style="animation-delay:3.6s"><rect class="ctr" x="434" y="186" width="86" height="92" rx="8"/><text x="477" y="230" text-anchor="middle" class="b">Server</text><text x="477" y="250" text-anchor="middle" class="sm">hangar</text></g>
+<g class="in t3" style="animation-delay:3.8s"><rect class="ctr" x="530" y="186" width="86" height="92" rx="8"/><text x="573" y="230" text-anchor="middle" class="b">Screens</text><text x="573" y="250" text-anchor="middle" class="sm">hangar</text></g>
+<g class="in t3" style="animation-delay:4.0s"><rect class="ctr" x="626" y="186" width="86" height="92" rx="8"/><text x="669" y="230" text-anchor="middle" class="b">PostgreSQL</text><text x="669" y="250" text-anchor="middle" class="sm">built in</text></g>
+<g class="in t4"><rect class="layer" x="338" y="140" width="374" height="34" rx="8"/><text x="525" y="162" text-anchor="middle" class="b">hangar.service · starts at boot</text></g>
+<g class="in t5"><rect class="term" x="338" y="54" width="374" height="74" rx="8"/>
+<text x="352" y="78" class="tt">Hangar X.Y.Z is running.</text><text x="352" y="96" class="tt">Open: https://hangar.example.org/</text>
+<text x="352" y="114" class="tt">Setup token: </text><text x="456" y="114" class="tk">●●●●●●●● (single use)</text></g>
+</svg>
