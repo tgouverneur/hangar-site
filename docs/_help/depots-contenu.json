@@ -1,0 +1,667 @@
+{
+ "_": "Help links of the screens of DEPOTS and CONTENU (AIDE, RG-AIDE-011, RG-AIDE-012): screen -> page and anchor of its documentation section; field -> anchor and tooltip sentence. Read by the lot that fills hangar-frontend/src/app/shared/help/help-links.ts. Pages are paths under docs/ without .md; anchors exist in those pages. The permitted remote hosts screen is described by the SOCLE page system/remote-hosts.",
+ "screens": [
+  {
+   "screen": "admin",
+   "route": "/admin",
+   "page": "repositories/index",
+   "anchor": "admin",
+   "fields": []
+  },
+  {
+   "screen": "admin-repositories",
+   "route": "/admin/repositories",
+   "page": "repositories/repositories",
+   "anchor": "admin-repositories",
+   "fields": [
+    {
+     "field": "state",
+     "anchor": "admin-repositories-state",
+     "tooltip": "Whether the repository answers clients, and for a proxy the state of its remote."
+    }
+   ]
+  },
+  {
+   "screen": "admin-repositories-new",
+   "route": "/admin/repositories/new",
+   "page": "repositories/repositories",
+   "anchor": "admin-repositories-new",
+   "fields": []
+  },
+  {
+   "screen": "admin-repository-new",
+   "route": "/admin/repositories/new/:format/:kind",
+   "page": "repositories/repositories",
+   "anchor": "admin-repository-new",
+   "fields": [
+    {
+     "field": "name",
+     "anchor": "admin-repository-name",
+     "tooltip": "Unique name, part of the address of the repository; it cannot be changed later."
+    },
+    {
+     "field": "online",
+     "anchor": "admin-repository-online",
+     "tooltip": "Unchecked, the repository refuses client requests without being deleted."
+    },
+    {
+     "field": "maven.versionPolicy",
+     "anchor": "admin-repository-version-policy",
+     "tooltip": "Releases, snapshots or both: uploads of the other kind are refused."
+    },
+    {
+     "field": "maven.layoutPolicy",
+     "anchor": "admin-repository-layout-policy",
+     "tooltip": "Strict refuses files whose path is not group/artifact/version/file."
+    },
+    {
+     "field": "maven.contentDisposition",
+     "anchor": "admin-repository-content-disposition",
+     "tooltip": "Whether a web browser shows a file or saves it; build tools are not affected."
+    },
+    {
+     "field": "raw.contentDisposition",
+     "anchor": "admin-repository-content-disposition",
+     "tooltip": "Whether a web browser shows a file or saves it; build tools are not affected."
+    },
+    {
+     "field": "apt.distribution",
+     "anchor": "admin-repository-distribution",
+     "tooltip": "The code name your machines use in their sources, for example bookworm."
+    },
+    {
+     "field": "apt.flat",
+     "anchor": "admin-repository-flat",
+     "tooltip": "Check it when the remote keeps Packages and Release at its root, without dists/."
+    },
+    {
+     "field": "aptSigning.privateKey",
+     "anchor": "admin-repository-signing-key",
+     "tooltip": "Signs the package lists; its public key is served at repository-key.gpg."
+    },
+    {
+     "field": "aptSigning.passphrase",
+     "anchor": "admin-repository-passphrase",
+     "tooltip": "The passphrase of the signing key, stored encrypted."
+    },
+    {
+     "field": "docker.port",
+     "anchor": "admin-repository-docker-port",
+     "tooltip": "Docker clients reach this repository at this port of the Hangar host."
+    },
+    {
+     "field": "docker.index.type",
+     "anchor": "admin-repository-docker-index",
+     "tooltip": "Where the proxy looks images up: its remote, Docker Hub or another index."
+    },
+    {
+     "field": "docker.foreignLayers.cache",
+     "anchor": "admin-repository-foreign-layers",
+     "tooltip": "Also keep layers that images fetch from other sites, from the allowed addresses only."
+    },
+    {
+     "field": "proxy.remoteUrl",
+     "anchor": "admin-repository-remote-url",
+     "tooltip": "The registry this proxy copies; its host must be a permitted remote host."
+    },
+    {
+     "field": "proxy.componentMaxAgeMinutes",
+     "anchor": "admin-repository-component-max-age",
+     "tooltip": "How long a downloaded file stays fresh; -1 keeps it forever."
+    },
+    {
+     "field": "proxy.metadataMaxAgeMinutes",
+     "anchor": "admin-repository-metadata-max-age",
+     "tooltip": "How long indexes and metadata stay fresh before the remote is asked again."
+    },
+    {
+     "field": "httpClient.blocked",
+     "anchor": "admin-repository-blocked",
+     "tooltip": "The remote is never contacted; the proxy serves only what it has."
+    },
+    {
+     "field": "httpClient.autoBlock",
+     "anchor": "admin-repository-auto-block",
+     "tooltip": "Stops asking a failing remote for a while, then tries it again."
+    },
+    {
+     "field": "storage.name",
+     "anchor": "admin-repository-storage-name",
+     "tooltip": "The blob store of the files; it cannot be changed after creation."
+    },
+    {
+     "field": "storage.checkContentType",
+     "anchor": "admin-repository-strict-content-type",
+     "tooltip": "Refuses a file whose content does not match what its name says."
+    },
+    {
+     "field": "routingRule",
+     "anchor": "admin-repository-routing-rule",
+     "tooltip": "Paths the rule blocks get 403 and are never asked of the remote."
+    },
+    {
+     "field": "negativeCache.enabled",
+     "anchor": "admin-repository-negative-cache",
+     "tooltip": "Answers not found at once for a file the remote did not have."
+    },
+    {
+     "field": "httpClient.authentication.type",
+     "anchor": "admin-repository-remote-auth",
+     "tooltip": "How the proxy signs in to the remote; secrets are never shown again."
+    },
+    {
+     "field": "httpClient.authentication.preemptive",
+     "anchor": "admin-repository-preemptive",
+     "tooltip": "Sends the credentials before the remote asks; needs an https:// remote."
+    },
+    {
+     "field": "httpClient.connection",
+     "anchor": "admin-repository-request",
+     "tooltip": "Leave empty to use the global outbound settings."
+    },
+    {
+     "field": "hosted.uploadPolicy",
+     "anchor": "admin-repository-upload-policy",
+     "tooltip": "Whether an uploaded file may be replaced, uploaded once only, or not at all."
+    },
+    {
+     "field": "hosted.latestTagAlwaysReplaceable",
+     "anchor": "admin-repository-latest-tag",
+     "tooltip": "Lets the latest tag move even when other tags cannot be replaced."
+    },
+    {
+     "field": "cleanup.policyNames",
+     "anchor": "admin-repository-cleanup",
+     "tooltip": "Components matching any applied policy are deleted every night."
+    },
+    {
+     "field": "group.memberNames",
+     "anchor": "admin-repository-members",
+     "tooltip": "The group asks its members from top to bottom; the first that has the file answers."
+    }
+   ]
+  },
+  {
+   "screen": "admin-repository",
+   "route": "/admin/repositories/:name",
+   "page": "repositories/repositories",
+   "anchor": "admin-repository",
+   "fields": [
+    {
+     "field": "name",
+     "anchor": "admin-repository-name",
+     "tooltip": "Unique name, part of the address of the repository; it cannot be changed later."
+    },
+    {
+     "field": "online",
+     "anchor": "admin-repository-online",
+     "tooltip": "Unchecked, the repository refuses client requests without being deleted."
+    },
+    {
+     "field": "maven.versionPolicy",
+     "anchor": "admin-repository-version-policy",
+     "tooltip": "Releases, snapshots or both: uploads of the other kind are refused."
+    },
+    {
+     "field": "maven.layoutPolicy",
+     "anchor": "admin-repository-layout-policy",
+     "tooltip": "Strict refuses files whose path is not group/artifact/version/file."
+    },
+    {
+     "field": "maven.contentDisposition",
+     "anchor": "admin-repository-content-disposition",
+     "tooltip": "Whether a web browser shows a file or saves it; build tools are not affected."
+    },
+    {
+     "field": "raw.contentDisposition",
+     "anchor": "admin-repository-content-disposition",
+     "tooltip": "Whether a web browser shows a file or saves it; build tools are not affected."
+    },
+    {
+     "field": "apt.distribution",
+     "anchor": "admin-repository-distribution",
+     "tooltip": "The code name your machines use in their sources, for example bookworm."
+    },
+    {
+     "field": "apt.flat",
+     "anchor": "admin-repository-flat",
+     "tooltip": "Check it when the remote keeps Packages and Release at its root, without dists/."
+    },
+    {
+     "field": "aptSigning.privateKey",
+     "anchor": "admin-repository-signing-key",
+     "tooltip": "Signs the package lists; its public key is served at repository-key.gpg."
+    },
+    {
+     "field": "aptSigning.passphrase",
+     "anchor": "admin-repository-passphrase",
+     "tooltip": "The passphrase of the signing key, stored encrypted."
+    },
+    {
+     "field": "docker.port",
+     "anchor": "admin-repository-docker-port",
+     "tooltip": "Docker clients reach this repository at this port of the Hangar host."
+    },
+    {
+     "field": "docker.index.type",
+     "anchor": "admin-repository-docker-index",
+     "tooltip": "Where the proxy looks images up: its remote, Docker Hub or another index."
+    },
+    {
+     "field": "docker.foreignLayers.cache",
+     "anchor": "admin-repository-foreign-layers",
+     "tooltip": "Also keep layers that images fetch from other sites, from the allowed addresses only."
+    },
+    {
+     "field": "proxy.remoteUrl",
+     "anchor": "admin-repository-remote-url",
+     "tooltip": "The registry this proxy copies; its host must be a permitted remote host."
+    },
+    {
+     "field": "proxy.componentMaxAgeMinutes",
+     "anchor": "admin-repository-component-max-age",
+     "tooltip": "How long a downloaded file stays fresh; -1 keeps it forever."
+    },
+    {
+     "field": "proxy.metadataMaxAgeMinutes",
+     "anchor": "admin-repository-metadata-max-age",
+     "tooltip": "How long indexes and metadata stay fresh before the remote is asked again."
+    },
+    {
+     "field": "httpClient.blocked",
+     "anchor": "admin-repository-blocked",
+     "tooltip": "The remote is never contacted; the proxy serves only what it has."
+    },
+    {
+     "field": "httpClient.autoBlock",
+     "anchor": "admin-repository-auto-block",
+     "tooltip": "Stops asking a failing remote for a while, then tries it again."
+    },
+    {
+     "field": "storage.name",
+     "anchor": "admin-repository-storage-name",
+     "tooltip": "The blob store of the files; it cannot be changed after creation."
+    },
+    {
+     "field": "storage.checkContentType",
+     "anchor": "admin-repository-strict-content-type",
+     "tooltip": "Refuses a file whose content does not match what its name says."
+    },
+    {
+     "field": "routingRule",
+     "anchor": "admin-repository-routing-rule",
+     "tooltip": "Paths the rule blocks get 403 and are never asked of the remote."
+    },
+    {
+     "field": "negativeCache.enabled",
+     "anchor": "admin-repository-negative-cache",
+     "tooltip": "Answers not found at once for a file the remote did not have."
+    },
+    {
+     "field": "httpClient.authentication.type",
+     "anchor": "admin-repository-remote-auth",
+     "tooltip": "How the proxy signs in to the remote; secrets are never shown again."
+    },
+    {
+     "field": "httpClient.authentication.preemptive",
+     "anchor": "admin-repository-preemptive",
+     "tooltip": "Sends the credentials before the remote asks; needs an https:// remote."
+    },
+    {
+     "field": "httpClient.connection",
+     "anchor": "admin-repository-request",
+     "tooltip": "Leave empty to use the global outbound settings."
+    },
+    {
+     "field": "hosted.uploadPolicy",
+     "anchor": "admin-repository-upload-policy",
+     "tooltip": "Whether an uploaded file may be replaced, uploaded once only, or not at all."
+    },
+    {
+     "field": "hosted.latestTagAlwaysReplaceable",
+     "anchor": "admin-repository-latest-tag",
+     "tooltip": "Lets the latest tag move even when other tags cannot be replaced."
+    },
+    {
+     "field": "cleanup.policyNames",
+     "anchor": "admin-repository-cleanup",
+     "tooltip": "Components matching any applied policy are deleted every night."
+    },
+    {
+     "field": "group.memberNames",
+     "anchor": "admin-repository-members",
+     "tooltip": "The group asks its members from top to bottom; the first that has the file answers."
+    },
+    {
+     "field": "rebuild",
+     "anchor": "admin-repository-rebuild",
+     "tooltip": "Rebuilds the search index of this repository from its content."
+    },
+    {
+     "field": "clearCaches",
+     "anchor": "admin-repository-clear-caches",
+     "tooltip": "Forgets cached metadata and missing files; downloaded files are kept."
+    }
+   ]
+  },
+  {
+   "screen": "admin-content-selectors",
+   "route": "/admin/content-selectors",
+   "page": "repositories/content-selectors",
+   "anchor": "admin-content-selectors",
+   "fields": []
+  },
+  {
+   "screen": "admin-content-selectors-new",
+   "route": "/admin/content-selectors/new",
+   "page": "repositories/content-selectors",
+   "anchor": "admin-content-selectors-new",
+   "fields": [
+    {
+     "field": "expression",
+     "anchor": "admin-content-selector-expression",
+     "tooltip": "Conditions on format and path, with ==, !=, =~, =^, and, or."
+    }
+   ]
+  },
+  {
+   "screen": "admin-content-selector",
+   "route": "/admin/content-selectors/:name",
+   "page": "repositories/content-selectors",
+   "anchor": "admin-content-selector",
+   "fields": [
+    {
+     "field": "expression",
+     "anchor": "admin-content-selector-expression",
+     "tooltip": "Conditions on format and path, with ==, !=, =~, =^, and, or."
+    },
+    {
+     "field": "try",
+     "anchor": "admin-content-selector-try",
+     "tooltip": "Lists up to ten files of a repository that the expression as typed selects."
+    }
+   ]
+  },
+  {
+   "screen": "admin-cleanup-policies",
+   "route": "/admin/cleanup-policies",
+   "page": "repositories/cleanup-policies",
+   "anchor": "admin-cleanup-policies",
+   "fields": []
+  },
+  {
+   "screen": "admin-cleanup-policies-new",
+   "route": "/admin/cleanup-policies/new",
+   "page": "repositories/cleanup-policies",
+   "anchor": "admin-cleanup-policies-new",
+   "fields": [
+    {
+     "field": "format",
+     "anchor": "admin-cleanup-policy-format",
+     "tooltip": "The criteria offered depend on the format; Every format offers age and last download."
+    },
+    {
+     "field": "criteria",
+     "anchor": "admin-cleanup-policy-criteria",
+     "tooltip": "A component is removed when it meets every criterion you fill in."
+    },
+    {
+     "field": "criteria.fileNamePattern",
+     "anchor": "admin-cleanup-policy-file-name-pattern",
+     "tooltip": "A regular expression matched against the whole path of each file."
+    },
+    {
+     "field": "criteria.keepLatestVersions",
+     "anchor": "admin-cleanup-policy-keep-latest",
+     "tooltip": "The latest N versions of each component are never removed."
+    },
+    {
+     "field": "preview",
+     "anchor": "admin-cleanup-policy-preview",
+     "tooltip": "Shows what these criteria would remove today, before anything is deleted."
+    }
+   ]
+  },
+  {
+   "screen": "admin-cleanup-policy",
+   "route": "/admin/cleanup-policies/:name",
+   "page": "repositories/cleanup-policies",
+   "anchor": "admin-cleanup-policy",
+   "fields": [
+    {
+     "field": "format",
+     "anchor": "admin-cleanup-policy-format",
+     "tooltip": "The criteria offered depend on the format; Every format offers age and last download."
+    },
+    {
+     "field": "criteria",
+     "anchor": "admin-cleanup-policy-criteria",
+     "tooltip": "A component is removed when it meets every criterion you fill in."
+    },
+    {
+     "field": "criteria.fileNamePattern",
+     "anchor": "admin-cleanup-policy-file-name-pattern",
+     "tooltip": "A regular expression matched against the whole path of each file."
+    },
+    {
+     "field": "criteria.keepLatestVersions",
+     "anchor": "admin-cleanup-policy-keep-latest",
+     "tooltip": "The latest N versions of each component are never removed."
+    },
+    {
+     "field": "preview",
+     "anchor": "admin-cleanup-policy-preview",
+     "tooltip": "Shows what these criteria would remove today, before anything is deleted."
+    }
+   ]
+  },
+  {
+   "screen": "admin-routing-rules",
+   "route": "/admin/routing-rules",
+   "page": "repositories/routing-rules",
+   "anchor": "admin-routing-rules",
+   "fields": []
+  },
+  {
+   "screen": "admin-routing-rules-new",
+   "route": "/admin/routing-rules/new",
+   "page": "repositories/routing-rules",
+   "anchor": "admin-routing-rules-new",
+   "fields": [
+    {
+     "field": "mode",
+     "anchor": "admin-routing-rule-mode",
+     "tooltip": "Allow only the matching paths, or block them."
+    },
+    {
+     "field": "matchers",
+     "anchor": "admin-routing-rule-patterns",
+     "tooltip": "Regular expressions that must cover the whole path, starting with /."
+    },
+    {
+     "field": "testPath",
+     "anchor": "admin-routing-rule-test",
+     "tooltip": "Tries a path against the mode and patterns as typed."
+    }
+   ]
+  },
+  {
+   "screen": "admin-routing-rule",
+   "route": "/admin/routing-rules/:name",
+   "page": "repositories/routing-rules",
+   "anchor": "admin-routing-rule",
+   "fields": [
+    {
+     "field": "mode",
+     "anchor": "admin-routing-rule-mode",
+     "tooltip": "Allow only the matching paths, or block them."
+    },
+    {
+     "field": "matchers",
+     "anchor": "admin-routing-rule-patterns",
+     "tooltip": "Regular expressions that must cover the whole path, starting with /."
+    },
+    {
+     "field": "testPath",
+     "anchor": "admin-routing-rule-test",
+     "tooltip": "Tries a path against the mode and patterns as typed."
+    }
+   ]
+  },
+  {
+   "screen": "admin-routing-preview",
+   "route": "/admin/routing-preview",
+   "page": "repositories/routing-rules",
+   "anchor": "admin-routing-preview",
+   "fields": []
+  },
+  {
+   "screen": "settings-http",
+   "route": "/settings/http",
+   "page": "repositories/outbound-http",
+   "anchor": "settings-http",
+   "fields": [
+    {
+     "field": "userAgentSuffix",
+     "anchor": "settings-http-requests",
+     "tooltip": "Added at the end of the User-Agent header of every outbound request."
+    },
+    {
+     "field": "proxy",
+     "anchor": "settings-http-proxy",
+     "tooltip": "The proxy server of your network that Hangar must go through."
+    },
+    {
+     "field": "nonProxyHosts",
+     "anchor": "settings-http-non-proxy-hosts",
+     "tooltip": "Hosts reached directly; * only at the start or the end."
+    }
+   ]
+  },
+  {
+   "screen": "browse",
+   "route": "/browse",
+   "page": "using/browse",
+   "anchor": "browse",
+   "fields": []
+  },
+  {
+   "screen": "browse-repository",
+   "route": "/browse/:repository",
+   "page": "using/browse",
+   "anchor": "browse-repository",
+   "fields": [
+    {
+     "field": "tree",
+     "anchor": "browse-repository-tree",
+     "tooltip": "Each level is read when you open it; at most 10,000 entries per level."
+    },
+    {
+     "field": "listing",
+     "anchor": "plain-listing",
+     "tooltip": "A simple HTML page of the folder, for tools and text browsers."
+    }
+   ]
+  },
+  {
+   "screen": "browse-component",
+   "route": null,
+   "page": "using/component-details",
+   "anchor": "browse-component",
+   "fields": []
+  },
+  {
+   "screen": "browse-file",
+   "route": null,
+   "page": "using/component-details",
+   "anchor": "browse-file",
+   "fields": []
+  },
+  {
+   "screen": "browse-folder",
+   "route": null,
+   "page": "using/component-details",
+   "anchor": "browse-folder",
+   "fields": []
+  },
+  {
+   "screen": "component",
+   "route": "/components/:repository/:componentId",
+   "page": "using/component-details",
+   "anchor": "component",
+   "fields": []
+  },
+  {
+   "screen": "search",
+   "route": "/search",
+   "page": "using/search",
+   "anchor": "search",
+   "fields": [
+    {
+     "field": "keyword",
+     "anchor": "matching",
+     "tooltip": "Words are split at spaces; quote words for an exact phrase."
+    }
+   ]
+  },
+  {
+   "screen": "search-advanced",
+   "route": "/search/advanced",
+   "page": "using/search",
+   "anchor": "search-advanced",
+   "fields": [
+    {
+     "field": "criteria",
+     "anchor": "matching",
+     "tooltip": "Criteria are exact, except the keyword; use * to widen them."
+    }
+   ]
+  },
+  {
+   "screen": "search-format",
+   "route": "/search/:screen",
+   "page": "using/search",
+   "anchor": "search-format",
+   "fields": []
+  },
+  {
+   "screen": "upload",
+   "route": "/upload",
+   "page": "using/upload",
+   "anchor": "upload",
+   "fields": []
+  },
+  {
+   "screen": "upload-repository",
+   "route": "/upload/:repository",
+   "page": "using/upload",
+   "anchor": "upload-repository",
+   "fields": [
+    {
+     "field": "generate-pom",
+     "anchor": "upload-maven",
+     "tooltip": "Hangar writes a minimal POM from the coordinates."
+    },
+    {
+     "field": "directory",
+     "anchor": "upload-raw",
+     "tooltip": "The folder of the repository where the files are stored."
+    }
+   ]
+  },
+  {
+   "screen": "tags",
+   "route": "/tags",
+   "page": "using/tags",
+   "anchor": "tags",
+   "fields": []
+  },
+  {
+   "screen": "tag",
+   "route": "/tags/:name",
+   "page": "using/tags",
+   "anchor": "tag",
+   "fields": []
+  }
+ ]
+}

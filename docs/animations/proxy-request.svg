@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 284" class="aprx" role="img"><title>How a proxy repository answers</title><desc>A build tool asks the proxy repository for a file. The first time, the proxy fetches it from the remote public registry and keeps a copy. The next times, it answers from its copy, and asks the remote again only when the copy is too old.</desc>
+<style>
+.aprx{--bg:var(--hds-color-surface,#FFFFFF);--sunk:var(--hds-color-surface-sunken,#E9EDF1);--line:var(--hds-color-border,#D6DCE3);--strong:var(--hds-color-border-strong,#7A8597);--ink:var(--hds-color-text,#191D24);--mute:var(--hds-color-text-muted,#4F5A6A);--pri:var(--hds-color-primary,#2A5499);--pris:var(--hds-color-primary-subtle,#EEF4FB);--acc:var(--hds-color-accent,#B85404);--accs:var(--hds-color-accent-subtle,#FFF4E8);--ok:var(--hds-color-success,#1E7B3D);--oks:var(--hds-color-success-subtle,#E8F5EC);--bad:var(--hds-color-danger,#C2271B);--bads:var(--hds-color-danger-subtle,#FDECEA);--crate:var(--hds-color-logo-crate,#DB6600);--roof:var(--hds-color-logo-roof,#22447D);--onpri:var(--hds-color-on-primary,#FFFFFF);font-family:var(--hds-font-sans,'IBM Plex Sans Variable','IBM Plex Sans',system-ui,sans-serif)}
+@media (prefers-color-scheme:dark){.aprx{--bg:var(--hds-color-surface,#191D24);--sunk:var(--hds-color-surface-sunken,#0B0D11);--line:var(--hds-color-border,#2A303A);--strong:var(--hds-color-border-strong,#647083);--ink:var(--hds-color-text,#E9EDF1);--mute:var(--hds-color-text-muted,#B8C1CC);--pri:var(--hds-color-primary,#86ACDF);--pris:var(--hds-color-primary-subtle,#1A2A44);--acc:var(--hds-color-accent,#FFA54F);--accs:var(--hds-color-accent-subtle,#33220F);--ok:var(--hds-color-success,#7CD49A);--oks:var(--hds-color-success-subtle,#0F2A19);--bad:var(--hds-color-danger,#FF958B);--bads:var(--hds-color-danger-subtle,#3A1411);--crate:var(--hds-color-logo-crate,#FF8B22);--roof:var(--hds-color-logo-roof,#86ACDF);--onpri:var(--hds-color-on-primary,#0D1B31)}}
+@media (prefers-reduced-motion:reduce){.aprx *{animation:none!important}}
+.aprx text{fill:var(--ink);font-size:13px}
+.aprx .aprx-sm{font-size:11px;fill:var(--mute)}
+.aprx .aprx-b{font-weight:600}
+.aprx .aprx-box{fill:var(--bg);stroke:var(--strong);stroke-width:1.5}
+.aprx .aprx-hub{fill:var(--pris);stroke:var(--pri);stroke-width:1.5}
+.aprx .aprx-ext{fill:var(--bg);stroke:var(--strong);stroke-width:1.5;stroke-dasharray:5 4}
+.aprx .aprx-wire{fill:none;stroke:var(--strong);stroke-width:1.5}
+.aprx .aprx-mono{font-family:var(--hds-font-mono,'IBM Plex Mono',monospace);font-size:11px;fill:var(--mute)}
+@keyframes aprx-a{0%,1.99%{opacity:0;transform:translate(112px,96px)}2%{opacity:1;transform:translate(112px,96px)}12%{opacity:1;transform:translate(290px,96px)}22%{opacity:1;transform:translate(560px,96px)}32%{opacity:1;transform:translate(290px,104px)}40%{opacity:1;transform:translate(290px,190px)}46%{opacity:1;transform:translate(290px,104px)}54%{opacity:1;transform:translate(112px,104px)}54.01%,100%{opacity:0;transform:translate(112px,104px)}}
+@keyframes aprx-b{0%,59.99%{opacity:0;transform:translate(112px,96px)}60%{opacity:1;transform:translate(112px,96px)}70%{opacity:1;transform:translate(290px,96px)}78%{opacity:1;transform:translate(290px,190px)}86%{opacity:1;transform:translate(290px,104px)}96%{opacity:1;transform:translate(112px,104px)}96.01%,100%{opacity:0;transform:translate(112px,104px)}}
+.aprx .aprx-pa{fill:var(--acc);animation:aprx-a 9s linear infinite;opacity:0}
+.aprx .aprx-pb{fill:var(--pri);animation:aprx-b 9s linear infinite;opacity:0}
+@media (prefers-reduced-motion:reduce){.aprx .aprx-pa{opacity:1;transform:translate(560px,96px)}.aprx .aprx-pb{opacity:1;transform:translate(290px,190px)}}
+</style>
+<rect class="aprx-box" x="14" y="66" width="98" height="70" rx="8"/><text x="63" y="98" text-anchor="middle" class="aprx-b">Build tool</text><text x="63" y="116" text-anchor="middle" class="aprx-sm">mvn, npm, pip…</text>
+<path class="aprx-wire" d="M112 100H230"/>
+<rect class="aprx-hub" x="230" y="60" width="120" height="82" rx="10"/><text x="290" y="94" text-anchor="middle" class="aprx-b">Proxy</text><text x="290" y="112" text-anchor="middle" class="aprx-sm">repository</text>
+<path class="aprx-wire" d="M350 100H500"/><text x="425" y="90" text-anchor="middle" class="aprx-mono">only if missing</text><text x="425" y="122" text-anchor="middle" class="aprx-mono">or too old</text>
+<rect class="aprx-ext" x="500" y="60" width="124" height="82" rx="10"/><text x="562" y="94" text-anchor="middle" class="aprx-b">Remote</text><text x="562" y="112" text-anchor="middle" class="aprx-sm">public registry</text>
+<path class="aprx-wire" d="M290 142V172"/>
+<g><path class="aprx-box" d="M240 176v36a50 10 0 0 0 100 0v-36"/><ellipse class="aprx-box" cx="290" cy="176" rx="50" ry="10"/><text x="290" y="206" text-anchor="middle" class="aprx-b">Copy</text></g>
+<circle class="aprx-pa" r="7" cx="0" cy="0"/><circle class="aprx-pb" r="7" cx="0" cy="0"/>
+<circle cx="380" cy="246" r="6" style="fill:var(--acc)"/><text x="392" y="250" class="aprx-sm">first request: fetched from the remote, then kept</text>
+<circle cx="380" cy="266" r="6" style="fill:var(--pri)"/><text x="392" y="270" class="aprx-sm">next requests: served from the copy</text>
+</svg>
