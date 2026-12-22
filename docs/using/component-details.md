@@ -14,7 +14,7 @@ A **component** is one version of a package: a Maven artifact `com.example:lib-d
 
 ## Component {#browse-component}
 
-![The details of a Maven component, with its usage snippets](../images/using/component-details/browse-component.png)
+![The details of a Maven component, with its snippets](../images/using/component-details/browse-component.png)
 
 ### What it is for
 
@@ -22,7 +22,8 @@ The details of a component, under its name and version.
 
 - **Overview** — **Repository** (for a group, the member that holds it), **Format**, **Namespace** (the Maven group ID,
   the npm scope…), **Name**, **Version**, and the **Tags** attached to it, each a link to the [tag](tags.md#tag).
-- **Usage** — ready-made snippets to use the component, each with a copy button:
+- **How to use** — ready-made snippets to use the component: choose the **Tool**, then **Copy this snippet**. The
+  details of a file show the same block. Snippets:
   - `maven2`: Apache Maven ("Add this to your pom.xml"), Gradle Groovy DSL, Gradle Kotlin DSL, Scala SBT, Apache Ivy,
     Groovy Grape, Leiningen, Apache Buildr, a Maven Central badge and the package URL (PURL);
   - `docker`: `docker pull <docker address>/<image>:<tag>`;
