@@ -309,7 +309,7 @@ deployment "hangar-backend" successfully rolled out
 deployment "hangar-frontend" successfully rolled out
 ```
 
-![The Ingress sends addresses that start with /api/ and /repository/ to the servers, and everything else to the screens.](../animations/k8s-request.svg)
+![The Ingress sends addresses that start with /api/ and /repository/, and the sign-in addresses /saml and /oidc/, to the servers, and everything else to the screens.](../animations/k8s-request.svg)
 
 ## 5. Read the setup token {#setup-token}
 
@@ -322,7 +322,8 @@ kubectl logs -n hangar -l app.kubernetes.io/instance=hangar,app.kubernetes.io/co
 ```
 <!-- /generated:token-command -->
 
-**Expected result:** a line with `Setup token:` followed by the token. Keep it to yourself: whoever has it can set Hangar up.
+**Expected result:** one line per server, ending with `enter the setup token:` followed by the token (the same on every
+server). Keep it to yourself: whoever has it can set Hangar up.
 
 ## 6. Finish the setup in your browser {#setup}
 

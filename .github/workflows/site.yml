@@ -1,0 +1,37 @@
+# Checks of the Hangar site (X-012, X-013, X-016): build, copies, links and addresses, then the Playwright tests of the
+# pages. Written and tried locally; NOT published (D-034). This workflow publishes nothing: the site is published by the
+# release pipeline of hangar-deploiement (.github/workflows/release.yml, step publication/site.sh), which builds it with
+# the installer and the versions file of the release, and only when the repository variable HANGAR_PUBLIER is "oui".
+# The domain of the site is to be decided (D-030): repository variable HANGAR_SITE_URL.
+name: site
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    env:
+      HANGAR_SITE_URL: ${{ vars.HANGAR_SITE_URL }}
+    steps:
+      - uses: actions/checkout@v4.2.2
+      - uses: actions/setup-node@v4.4.0
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Build (npm ci, copies checked, npm run build, links and addresses checked)
+        run: outils/construire-pages.sh
+      - name: Tests of the pages (Playwright, network cut except 127.0.0.1)
+        run: |
+          npx playwright install --with-deps chromium
+          npx playwright test --project=desktop --project=phone

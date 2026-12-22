@@ -25,23 +25,26 @@ To go to a given version rather than the latest stable one, add `--to 1.2.0`.
 
 ![An update backs up the database, the settings and the keys, stops Hangar behind a maintenance page, starts the new version, which migrates the database, and checks its health. If the check fails, the backup is restored and the previous version starts again.](../animations/vm-update.svg)
 
-The update runs these steps, and changes nothing before the backup is complete:
+The update runs these steps. Hangar keeps running until the new version is downloaded and checked:
 
 1. It reads the versions file and refuses a version that is unknown, older than or equal to the installed one, or that
    cannot be reached directly from it (`Update to <version> first.`).
-2. It downloads the new images and checks their SHA-256 against the versions file.
-3. It backs up the database, `/etc/hangar` (settings, keys, certificates) and the description of the running version, in
-   `/var/backups/hangar/<date>-<version>/`.
-4. It stops Hangar and starts the new version, which migrates the database. Meanwhile the proxy shows a maintenance page,
-   and the API and the repositories answer 503 with `Retry-After: 30`.
-5. It waits for the health check, 300 seconds at most.
+2. It downloads the new images and the installer of the new version, and checks their SHA-256 against the versions file.
+3. It shows a maintenance page and stops the server: the API and the repositories answer 503 with `Retry-After: 30`.
+4. It backs up the database, `/etc/hangar` (settings, keys), the certificate and the description of the running version,
+   in `/var/backups/hangar/<date>-<version>/`. If the backup fails, it starts the running version again and changes
+   nothing else (`Backup failed: <reason>. Nothing was changed.`).
+5. It starts the new version, which migrates the database.
+6. It waits for the health check, 300 seconds at most.
 
-**Expected result:** `Hangar updated from <a> to <b>.` and code 0. The three most recent backups are kept.
+**Expected result:** `Hangar updated from <a> to <b>.` and code 0. The three most recent backups are kept, older ones are
+deleted.
 
 ## 2. If the update fails {#rollback}
 
 If the new version is not healthy in time, or a step after the backup fails, the installer rolls back by itself: it stops
-the new version, restores the database from the backup, puts back `/etc/hangar` and the previous version, and starts it.
+the new version, restores the database from the backup, puts back `/etc/hangar`, the certificate and the previous version,
+and starts it.
 
 **Expected result:** `Update to <b> failed (<reason>). Hangar <a> was restored from the backup of <date>.` and code 3.
 Hangar shows the failure to its administrators.
@@ -57,7 +60,8 @@ It tells you what will be lost (`Changes made since <date> will be lost.`) and a
 
 If the automatic rollback fails too, the installer stops Hangar, prints
 `Rollback failed. Hangar is stopped. Backup: <folder>. See the upgrade guide.` and tries nothing else (code 4). Read
-`/var/log/hangar/installer.log` and `journalctl -u hangar`, fix the cause (a full disk, Docker not answering), then run
+`/var/log/hangar/installer.log` and the log of the server (`cd /opt/hangar/current && sudo docker compose -p hangar logs
+backend`), fix the cause (a full disk, Docker not answering), then run
 `sudo /opt/hangar/bin/install.sh rollback` again. The backup folder named in the message holds everything needed:
 `manifest.json` lists its files and their SHA-256.
 

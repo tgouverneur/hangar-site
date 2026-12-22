@@ -13,8 +13,8 @@ Uninstalling Hangar keeps its data by default, so that installing it again finds
 sudo /opt/hangar/bin/install.sh uninstall
 ```
 
-It stops Hangar and removes the service and `/opt/hangar`. It keeps the data, the configuration and the backups, and says
-where they are.
+It stops Hangar and removes the service, `/opt/hangar` and the Docker images of Hangar. It keeps the data, the
+configuration and the backups, and says where they are.
 
 **Expected result:** `Data kept in /var/lib/hangar, configuration in /etc/hangar, backups in /var/backups/hangar.` then
 `Done.`
@@ -28,7 +28,8 @@ To delete everything, data, configuration and backups included:
 sudo /opt/hangar/bin/install.sh uninstall --purge
 ```
 
-It asks you to type the host name first (or takes `--yes`). Docker is never removed.
+It asks you to type the host name first (or takes `--yes`), and ends with
+`Hangar, its data, configuration and backups were removed. Docker was kept.` Docker is never removed.
 
 ## 2. On Kubernetes {#kubernetes}
 
@@ -36,7 +37,7 @@ It asks you to type the host name first (or takes `--yes`). Docker is never remo
 helm uninstall hangar --namespace hangar
 ```
 
-It removes the servers, the screens, their Services, the Ingress, the autoscalers, the disruption budgets and the test.
+It removes the servers, the screens, their Services, the Ingress, the autoscalers and the disruption budgets.
 Your database and your bucket are not touched. The Secret of the encryption keys (`hangar-keys`) and a volume created by
 the chart for the files are kept: installing again with the same database and the same Secret finds Hangar as it was.
 

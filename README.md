@@ -67,10 +67,11 @@ Screenshots of every page, light and dark, for review: add `-e HANGAR_SITE_CAPTU
 
 ## Publication (not done, D-034)
 
-`.github/workflows/pages.yml` builds with `outils/construire-pages.sh`, tests, and deploys to GitHub Pages only when the
-repository variable `HANGAR_PUBLIER` is `oui`; otherwise it prints `Publishing is disabled (D-034).` The release pipeline
-of `hangar-deploiement` (`publication/site.sh`) builds the same site with the installer and the versions file of the
-release. `.nojekyll` makes Pages serve the `.md` files as they are.
+`.github/workflows/site.yml` only checks the site: it builds with `outils/construire-pages.sh` and runs the tests; it
+publishes nothing. The site is published by the release pipeline of `hangar-deploiement` (`.github/workflows/release.yml`,
+step `publication/site.sh`), which builds it with the chart and the installer of the release (`HANGAR_SITE_STRICT=1`),
+adds the installer and the versions file of the release, and deploys it to GitHub Pages only when the repository
+variable `HANGAR_PUBLIER` is `oui` (otherwise `Publishing is disabled (D-034).`). `.nojekyll` makes Pages serve the `.md` files as they are.
 
 ## Where things are
 

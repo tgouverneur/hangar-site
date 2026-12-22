@@ -124,7 +124,8 @@ sudo /opt/hangar/bin/install.sh status
 curl -sk -o /dev/null -w '%{http_code}\n' https://hangar.example.org/
 ```
 
-`status` must end with `Health: OK` (exit code 0); the address must answer `200`. Until the setup is finished, Hangar
+`status` must end with `Health: OK` (exit code 0); the address must answer `200` (`-k` only for this check: the temporary
+certificate is self-signed until the person uploads theirs in the setup). Until the setup is finished, Hangar
 only serves the setup assistant: that is expected.
 
 If the token was not shown or is lost, as long as the setup is not finished:
@@ -421,7 +422,7 @@ Give the person, once: the address (`https://<host>/`) and the setup token. Tell
 | `Hangar is already installed (version …).` | Use `update`, or ask before `uninstall`. |
 | `Docker … is too old (24 or later needed).` | Ask the person before updating Docker. |
 | `No address for the versions file: use --versions-url <url>.` | Ask the person for the address of the versions file. |
-| `Hangar did not become healthy in 300 s.` | Read `journalctl -u hangar` and report; Hangar is left in place. |
+| `Hangar did not become healthy in 300 s.` | Read `cd /opt/hangar/current && sudo docker compose -p hangar logs backend` and report; Hangar is left in place. |
 | Servers not ready on Kubernetes, log says the database is too old | PostgreSQL 17 or later is needed. |
 | Uploads fail with 413 | Ingress annotation `nginx.ingress.kubernetes.io/proxy-body-size: "0"` (ingress-nginx). |
 | `docker push`: HTTP response to HTTPS client | Set `docker.tls.secretName` (Kubernetes); on a VM the proxy serves the docker ports in HTTPS. |
@@ -432,7 +433,7 @@ Every refusal of the installer:
 <!-- generated:installer-errors -->
 - `Run this installer as root (sudo).`
 - `Another installer action is running (pid <…>).`
-- `Confirmation needed: run again with --yes.`
+- `Confirmation needed: run again with --yes. Nothing was changed.`
 - `Not confirmed. Nothing was changed.`
 - `--docker-ports: use <first>-<last>, for example 18000-18019.`
 - `--hostname: not a valid host name: <…>`
@@ -443,12 +444,12 @@ Every refusal of the installer:
 - `--to: use X.Y.Z.`
 - `No address for the versions file: use --versions-url <url>.`
 - `Cannot read the versions file at <…>: <…>.`
+- `Hangar is already installed (version <…>). Use 'update' or 'uninstall'.`
 - `systemd is not running on this machine.`
 - `Unsupported system <…> <…> (<…>). Supported: Debian 12, 13; Ubuntu 22.04, 24.04 (amd64, arm64).`
 - `Hangar needs at least 2 GB of memory; this machine has <…> MB.`
 - `Hangar needs 20 GB free under <…>; there are <…> GB.`
 - `Port <…> is already used<…>.`
-- `Hangar is already installed (version <…>). Use 'update' or 'uninstall'.`
 - `<…> problem(s) found. Nothing was changed.`
 - `Docker is installed but does not answer. Start it, then run the installer again.`
 - `Docker <…> is too old (24 or later needed). Update it, then run the installer again.`
@@ -457,8 +458,8 @@ Every refusal of the installer:
 - `Docker was installed but 'docker compose' does not work.`
 - `The images of Hangar <…> could not be downloaded or do not match the versions file. Nothing was installed.`
 - `The installer of Hangar <…> could not be downloaded or its checksum is wrong.`
-- `Hangar could not be started. See: journalctl -u hangar`
-- `Hangar did not become healthy in <…> s. See: journalctl -u hangar`
+- `Hangar could not be started. See: <…>`
+- `Hangar did not become healthy in <…> s. See the server log: sudo docker compose -p <…> logs backend`
 - `No update request.`
 - `Refused update request: <…>.`
 - `Hangar is not installed. Use 'install'.`

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds the site as GitHub Pages would serve it (X-016, D-034), the same way locally and in the workflow
-# .github/workflows/pages.yml: npm ci, npm run build (copies checked, links and addresses checked), then
+# .github/workflows/site.yml: npm ci, npm run build (copies checked, links and addresses checked), then
 # a check that nothing in dist/ points outside the site.
 #
 #   outils/construire-pages.sh [--sortie <dossier>]

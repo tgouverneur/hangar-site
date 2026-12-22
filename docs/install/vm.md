@@ -117,12 +117,14 @@ sudo /opt/hangar/bin/install.sh status
 **Expected result:** the version, the address, `Service: active, enabled at boot`, the state of each service (proxy, server,
 screens, PostgreSQL) and `Health: OK`. The command ends with code 0 when Hangar is healthy, 1 otherwise.
 
-Hangar is a system service: it starts again by itself when the machine restarts.
+Hangar is a system service: it starts again by itself when the machine restarts. The journal of the service shows when
+it started and stopped; the log of the server is read with `docker compose`.
 
 ```sh
 sudo systemctl stop hangar
 sudo systemctl start hangar
 journalctl -u hangar
+cd /opt/hangar/current && sudo docker compose -p hangar logs backend
 ```
 
 ## What the installer puts on the machine {#layout}
@@ -133,7 +135,7 @@ journalctl -u hangar
 | `/opt/hangar/bin/install.sh` | The installer of the version in service. |
 | `/etc/hangar/` | `install.conf` (your options), `hangar.env` (generated passwords), `keys.json` (encryption keys). Closed to other users. |
 | `/var/lib/hangar/` | The data: PostgreSQL, the files of the components, the certificate, the update requests. |
-| `/var/backups/hangar/` | The backups taken before each update. |
+| `/var/backups/hangar/` | The backups: one before each update, and one each time you run `backup`. Each successful update keeps the three most recent. |
 | `/var/log/hangar/installer.log` | What the installer did. It holds no password and no token. |
 
 PostgreSQL has a random password, written only in `/etc/hangar/hangar.env`, and no port open on the machine. Only the proxy

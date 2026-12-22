@@ -110,7 +110,7 @@ OPT_VERSIONS_URL="" OPT_PROXY="" OPT_PURGE=0 OPT_FORCE=0 OPT_YES=0 OPT_REQ_BY=""
 parse_args() {
   while (($#)); do
     case "$1" in
-      install|update|rollback|backup|status|uninstall|help|render)
+      install|update|rollback|backup|status|uninstall|help|render|recover)
         [[ -z $ACTION ]] || { usage; exit 2; }
         ACTION=$1 ;;
       --hostname) OPT_HOSTNAME=${2:?}; shift ;;
@@ -168,9 +168,10 @@ open_log() {
 confirm_hostname() {
   ((OPT_YES)) && return 0
   local answer=""
-  [[ -r /dev/tty ]] || die 1 "Confirmation needed: run again with --yes."
-  printf '%s\nType the host name (%s) to continue: ' "$1" "$HOSTNAME_" > /dev/tty
-  read -r answer < /dev/tty || true
+  # Sans terminal (service, tube sans tty) : refus net, rien n'est changé.
+  if ! answer=$( { printf '%s\nType the host name (%s) to continue: ' "$1" "$HOSTNAME_" > /dev/tty && read -r a < /dev/tty && printf '%s' "$a"; } 2>/dev/null ); then
+    die 1 "Confirmation needed: run again with --yes. Nothing was changed."
+  fi
   [[ $answer == "$HOSTNAME_" ]] || die 1 "Not confirmed. Nothing was changed."
 }
 
@@ -396,6 +397,10 @@ port_user() { # programme qui écoute ce port TCP, ou rien
 
 preflight_install() {
   local problems=() p
+  # Déjà installé : ce seul message (ses propres ports sont occupés par lui-même).
+  if [[ -L $OPT/current ]]; then
+    die 1 "Hangar is already installed (version $(installed_version)). Use 'update' or 'uninstall'."
+  fi
   detect_os
   local supported=0
   case "$OS_ID $OS_VER" in "debian 12"|"debian 13"|"ubuntu 22.04"|"ubuntu 24.04") supported=1 ;; esac
@@ -425,14 +430,8 @@ preflight_install() {
       problems+=("Port $p is already used${who:+ by $who}.")
     fi
   done
-  if [[ -L $OPT/current ]]; then
-    problems+=("Hangar is already installed (version $(installed_version)). Use 'update' or 'uninstall'.")
-  fi
   if ((${#problems[@]})); then
     for p in "${problems[@]}"; do printf '  - %s\n' "$p" >&2; log "check: $p"; done
-    if [[ -L $OPT/current && ${#problems[@]} -eq 1 ]]; then
-      die 1 "${problems[0]}"
-    fi
     die 1 "${#problems[@]} problem(s) found. Nothing was changed."
   fi
 }
@@ -768,9 +767,10 @@ Wants=network-online.target
 [Service]
 Type=oneshot
 RemainAfterExit=yes
-ExecStart=/usr/bin/docker compose --project-name $PROJECT --env-file $ENV_FILE -f $OPT/current/compose.yml up -d --wait --wait-timeout 900
+ExecStartPre=-$OPT/bin/install.sh recover
+ExecStart=/usr/bin/docker compose --project-name $PROJECT --env-file $ENV_FILE -f $OPT/current/compose.yml up -d --wait --wait-timeout 1800
 ExecStop=/usr/bin/docker compose --project-name $PROJECT --env-file $ENV_FILE -f $OPT/current/compose.yml down
-TimeoutStartSec=960
+TimeoutStartSec=1860
 TimeoutStopSec=180
 
 [Install]
@@ -879,6 +879,8 @@ backup_now() { # <version> ; la pile tourne (au moins PostgreSQL). Écrit le dos
     BACKUP_ERROR="not enough space in $BACKUP_ROOT ($((free_kb / 1024)) MB free, about $(( (size_kb + size_kb / 5) / 1024 + 100 )) MB needed)"
     return 1
   fi
+  # Écrite à côté (.partial) puis renommée : une sauvegarde interrompue (machine arrêtée) n'est jamais prise pour bonne.
+  local final=$dir; dir=$dir.partial
   ( umask 077; mkdir "$dir" )
   if ! compose exec -T postgres pg_dump -U hangar -d hangar -Fc > "$dir/database.dump" 2>> "$LOG_FILE" || [[ ! -s $dir/database.dump ]]; then
     BACKUP_ERROR="the database dump failed"
@@ -910,7 +912,8 @@ PY
     rm -rf "$dir"; return 1
   fi
   chmod -R go-rwx "$dir"
-  BACKUP_DIR=$dir
+  mv "$dir" "$final"
+  BACKUP_DIR=$final
 }
 
 check_backup() { # <dossier> : sommes du manifeste
@@ -930,12 +933,12 @@ PY
 
 prune_backups() {
   local all=() i
-  mapfile -t all < <(find "$BACKUP_ROOT" -mindepth 1 -maxdepth 1 -type d -name '*Z-*' | sort -r)
+  mapfile -t all < <(find "$BACKUP_ROOT" -mindepth 1 -maxdepth 1 -type d -name '*Z-*' ! -name '*.partial' | sort -r)
   for ((i = BACKUPS_KEPT; i < ${#all[@]}; i++)); do rm -rf "${all[$i]}"; log "backup removed: ${all[$i]}"; done
 }
 
 latest_backup_of() { # <version>
-  find "$BACKUP_ROOT" -mindepth 1 -maxdepth 1 -type d -name "*Z-$1" 2>/dev/null | sort | tail -1
+  find "$BACKUP_ROOT" -mindepth 1 -maxdepth 1 -type d -name "*Z-$1" -exec test -f {}/manifest.json \; -print 2>/dev/null | sort | tail -1
 }
 
 # Restaure une sauvegarde et démarre la version qu'elle décrit (RG-INSTALLATION-027, -028).
@@ -1020,11 +1023,11 @@ do_install() {
   systemctl enable hangar.service hangar-update.path >> "$LOG_FILE" 2>&1
 
   step "Starting Hangar (this can take a few minutes)"
-  compose up -d >> "$LOG_FILE" 2>&1 || die 1 "Hangar could not be started. See: journalctl -u hangar"
+  compose up -d >> "$LOG_FILE" 2>&1 || die 1 "Hangar could not be started. See: $LOG_FILE"
   systemctl start hangar.service >> "$LOG_FILE" 2>&1 &
   systemctl start hangar-update.path >> "$LOG_FILE" 2>&1
   if ! wait_healthy "$HEALTH_TIMEOUT"; then
-    die 1 "Hangar did not become healthy in $HEALTH_TIMEOUT s. See: journalctl -u hangar"
+    die 1 "Hangar did not become healthy in $HEALTH_TIMEOUT s. See the server log: sudo docker compose -p $PROJECT logs backend"
   fi
   wait || true
   local token; token=$(read_setup_token)
@@ -1036,11 +1039,13 @@ do_install() {
   if [[ -n $token ]]; then
     printf 'Setup token: %s (single use)\n' "$token"
     log "Setup token shown on the terminal (not written here)."
-    say "The certificate is a temporary self-signed one: your browser will warn about it. Upload your own certificate in the setup."
+    if [[ -f $DATA_DIR/hangar/tls/temporary ]]; then
+      say "The certificate is a temporary self-signed one: your browser will warn about it. Upload your own certificate in the setup."
+    fi
   elif ((found)); then
     say "Setup was already completed."
   else
-    say "The setup token is in the server log: docker compose -p $PROJECT logs backend | grep 'setup token'"
+    say "The setup token is in the server log: sudo docker compose -p $PROJECT logs backend | grep -i 'setup token'"
   fi
   say "Check: sudo $OPT/bin/install.sh status"
   done_ok
@@ -1214,6 +1219,35 @@ do_rollback() {
   exit 4
 }
 
+# Au démarrage de hangar.service (ExecStartPre) : une mise à jour interrompue par l'arrêt de la machine ne laisse ni la page
+# de maintenance, ni un état « en cours » sans fin, ni une sauvegarde à moitié écrite. Rien à faire si un installeur tourne.
+do_recover() {
+  need_root
+  load_conf || exit 0
+  apply_options
+  exec 9>>"$LOCK_FILE"
+  flock -n 9 || exit 0
+  maintenance_off
+  find "$BACKUP_ROOT" -mindepth 1 -maxdepth 1 -type d -name '*.partial' -exec rm -rf {} + 2>/dev/null || true
+  local st=$DATA_DIR/hangar/update/status.json cur
+  cur=$(installed_version) || exit 0
+  [[ -f $st ]] || exit 0
+  python3 -I - "$st" "$cur" <<'PY' || true
+import json, os, sys, datetime
+path, cur = sys.argv[1:3]
+d = json.load(open(path, encoding="utf-8"))
+if d.get("state") in ("backing-up", "updating", "checking"):
+    now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    kept = cur == d.get("fromVersion")
+    d.update(state="rolled-back" if kept else "failed", updatedAt=now, finishedAt=now,
+             detail=f"The update was interrupted: the machine stopped during the update. Hangar {cur} was started"
+                    + (" without change." if kept else "; check it with 'install.sh status' and see the upgrade guide."))
+    tmp = path + ".tmp"
+    json.dump(d, open(tmp, "w"), indent=2); os.chmod(tmp, 0o644); os.replace(tmp, path)
+PY
+  exit 0
+}
+
 do_backup() {
   need_root; open_log; lock
   load_conf || die 1 "Hangar is not installed."
@@ -1232,7 +1266,8 @@ do_status() {
   echo "Hangar $a"
   echo "Address: https://$HOSTNAME_$([[ $HTTPS_PORT == 443 ]] || echo ":$HTTPS_PORT")/"
   echo "Service: $(systemctl is-active hangar.service 2>/dev/null || true), $(systemctl is-enabled hangar.service 2>/dev/null || true) at boot"
-  compose ps --format 'table {{.Service}}\t{{.State}}\t{{.Health}}' 2>/dev/null || true
+  printf '%-10s %-10s %s\n' SERVICE STATE HEALTH
+  compose ps --format '{{.Service}} {{.State}} {{.Health}}' 2>/dev/null | while read -r s st h; do printf '%-10s %-10s %s\n' "$s" "$st" "${h:--}"; done
   [[ -f $PROXY_DIR/state/maintenance ]] && echo "An update is running (maintenance page shown)."
   if healthy; then echo "Health: OK"; exit 0; fi
   echo "Health: NOT OK"; exit 1
@@ -1279,7 +1314,9 @@ main() {
     status) do_status ;;
     uninstall) do_uninstall ;;
     render) do_render ;;
+    recover) do_recover ;;
   esac
 }
 
-main "$@"
+# Essais (tests/installeur-vm.sh) : HANGAR_INSTALL_SOURCED=1 charge les fonctions sans rien lancer.
+[[ ${HANGAR_INSTALL_SOURCED:-} == 1 ]] || main "$@"
