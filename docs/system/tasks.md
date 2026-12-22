@@ -197,6 +197,21 @@ instance until it is turned on again, and Start now is refused.
 Tasks are also paused while Hangar is in [read-only mode](read-only-mode.md): running tasks are asked to stop, and their
 state is still recorded.
 
+## Through the API {#api}
+
+| Operation | Use |
+|---|---|
+| `GET /api/v1/tasks` | List the tasks; `kind=<kind>` keeps one kind (`tasks:read`). |
+| `GET /api/v1/tasks/{id}` | Read one task, with its state and last outcome. |
+| `POST /api/v1/tasks`, `PUT`, `DELETE /api/v1/tasks/{id}` | Create, change, remove (`tasks:create`, `tasks:update`, `tasks:delete`). |
+| `POST /api/v1/tasks/{id}/run` | Start now (`tasks:start`). |
+| `POST /api/v1/tasks/{id}/stop` | Ask a running task to stop (`tasks:stop`). |
+| `GET /api/v1/task-kinds` | The kinds that can be created, with their settings. |
+
+```sh
+curl -u ops-jdoe -X POST https://hangar.example.org/api/v1/tasks/$TASK_ID/run
+```
+
 ## Health checks about tasks {#health-checks}
 
 Operations > [Status](../support/status.md) shows two checks:

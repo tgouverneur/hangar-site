@@ -12,6 +12,8 @@ configuration, a repository created, a component uploaded… Use it to feed a ch
 deployment pipeline or an audit store.
 
 Webhooks are set up as [capabilities](capabilities.md): Operations > Server settings > Capabilities > **New capability**.
+The events each kind can send are listed by `GET /api/v1/webhooks?scope=global` or `?scope=repository`
+(`settings:read`).
 
 ## Global webhook {#global-webhook}
 

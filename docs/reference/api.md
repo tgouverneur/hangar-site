@@ -104,6 +104,11 @@ values each operation accepts) and `q` (a search text, whose scope each operatio
 curl -u jdoe "https://hangar.example.org/api/v1/tasks?page=0&size=50&sort=name,asc"
 ```
 
+## Caching {#caching}
+
+No answer of the API is cached: every one carries `Cache-Control: no-store, no-cache, must-revalidate`. Do not put a
+caching proxy in front of `/api/v1`.
+
 ## Dates {#dates}
 
 Dates and times are in UTC, written like `2026-12-19T10:15:30Z`; dates alone like `2026-12-19`.

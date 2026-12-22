@@ -54,7 +54,7 @@ Off, that list is not used for the mail server.
 ### Send a test email {#email-server-test}
 
 Type a **Recipient** and select **Send test**. The test uses the values shown on the screen, saved or not, so you can
-try before you save.
+try before you save; it is sent even when "Send email" is off. The subject is "Hangar mail settings test".
 
 - "Test email sent." The mail server accepted the message. Check that it arrived (and is not in a spam folder).
 - "The test email could not be sent: {reason}" The reason comes from the mail server or from the connection: a wrong
@@ -80,3 +80,14 @@ When "Send email" is off, nothing is sent and the instance writes "Email sending
 
 A failed sending is written to the log of the instance (Operations > Logs > Log files, `hangar.log`); it is not tried
 again.
+
+## Through the API {#api}
+
+| Operation | Use |
+|---|---|
+| `GET /api/v1/email` | Read the settings; the password is never returned (`settings:read`). |
+| `PUT /api/v1/email` | Replace the settings (`settings:update`). |
+| `POST /api/v1/email/test` | Send a test email to `recipient`, with the `settings` given, or the saved ones without them (`settings:update`). The answer is always 200, with `success` and, on failure, `reason`. |
+| `DELETE /api/v1/email` | Erase the settings: sending off, every field empty, the stored password deleted (`settings:update`). |
+
+See [Using the API](../reference/api.md).

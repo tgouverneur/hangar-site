@@ -61,7 +61,9 @@ An unknown phase: "Unknown phase {phase}."
 ### JMX {#jmx}
 
 Each instance registers its management objects in the JMX server of its Java runtime, under the domain `hangar`
-(`hangar:type=<type>,instance=<node>`): lifecycle, anonymous access, storages, repositories, events. JMX is local to each
+(`hangar:type=<type>,instance=<node>`): lifecycle, anonymous access, storages, repositories, events. The event
+inspector, off by default, writes every internal event to the log when you turn it on through JMX: for support
+people only, it is very verbose. JMX is local to each
 instance. A support ZIP can include these values ("JMX data").
 
 ### Deployment settings {#settings}
