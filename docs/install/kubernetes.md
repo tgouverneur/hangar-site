@@ -22,8 +22,11 @@ certificate, never by Hangar itself.
 - The registry that holds the `hangar-backend` and `hangar-frontend` images of version {{VERSION}}. No public registry is
   configured yet: you must set `image.registry`, the part of the image address before the image name (for
   `registry.example.org/hangar/hangar-backend:{{VERSION}}`, it is `registry.example.org/hangar`). The chart itself has
-  another address, `oci://<host>/charts/hangar`: the versions file gives both. If the registry uses a private certificate
-  authority, the nodes' container runtime must trust it, and Helm needs `--ca-file <authority file>`.
+  another address, `oci://<host>/charts/hangar`: the versions file gives both (`images` and `chart.reference` of each
+  release). The versions file is the one your release came with; this site serves one under `/releases/versions.json`.
+  If the registry uses a private certificate authority, the nodes' container runtime must trust it, and Helm needs
+  `--ca-file <authority file>`. To check that the nodes can pull the images, pull one on a node with its runtime:
+  `crictl pull registry.example.org/hangar/hangar-backend:{{VERSION}}` (on kind: `docker exec <node> crictl pull …`).
 - A certificate without cert-manager: create the Secret yourself, from the certificate chain and its key:
   `kubectl -n hangar create secret tls hangar-tls --cert=fullchain.pem --key=privkey.pem`.
 - Room for the servers: each replica asks for 1 CPU and 2 GiB of memory (3 GiB at most). There are two by default.
@@ -358,10 +361,10 @@ token no longer works.
 ## 7. Check that Hangar is healthy {#check}
 
 ```sh
-helm test hangar --namespace hangar
+helm test hangar --namespace hangar --hide-notes
 ```
 
-**Expected result:** `Phase: Succeeded`. The test asks the screens for their home page and the servers for their health
+**Expected result:** `Phase: Succeeded`, at the end of the output (`--hide-notes` leaves out the installation notes). The test asks the screens for their home page and the servers for their health
 check; it fails with the name of the check that did not answer.
 
 ## Docker repositories {#docker}

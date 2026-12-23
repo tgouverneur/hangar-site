@@ -1,7 +1,7 @@
 {
   "hangar-frontend": {
-    "commit": "e1b328830b",
-    "branche": "HEAD",
+    "commit": "b3b8a95cc7",
+    "branche": "main",
     "modifie": false,
     "dossier": "design-system",
     "fichiers": [
@@ -64,7 +64,7 @@
     ]
   },
   "hangar-deploiement": {
-    "commit": "9d36d840de",
+    "commit": "de3ea4f02c",
     "branche": "main",
     "modifie": false,
     "fichiers": [
@@ -78,7 +78,7 @@
       },
       {
         "chemin": "chart/hangar/templates/NOTES.txt",
-        "sha256": "ef507e8309a116a96f6b5032c54a4178c07fa315bb10d4c9554eee7c95af5262"
+        "sha256": "8b5e6c7b3e429389ef5034ca1806800af41714ec0164e44c189b1815b03cc3bc"
       },
       {
         "chemin": "chart/hangar/templates/_helpers.tpl",
@@ -91,13 +91,13 @@
     ]
   },
   "hangar-deploiement (installer)": {
-    "commit": "9d36d840de",
+    "commit": "de3ea4f02c",
     "branche": "main",
     "modifie": false,
     "fichiers": [
       {
         "chemin": "vm/install.sh",
-        "sha256": "52bd2e8c960953c4134d0d55fa9a21895ff1ab46278c704ab3c4279a13d1bb4d"
+        "sha256": "8ddc8b7f9af3776a0025173adae9f918accbe906dd935f9806771f0860d5a50a"
       }
     ]
   }

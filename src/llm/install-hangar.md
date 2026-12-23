@@ -52,8 +52,10 @@ In both cases, the installation ends with a **setup token**. The person then fin
 ### 1.2 Without a person (answers given in advance)
 
 When you run without a person to ask (a script, a pipeline, a task with no one watching), take every answer from the
-answers file named in your instructions, or from environment variables with the same names. Never guess a missing
-answer: stop and report which names are missing. Secrets are never given as values: each one is the path of a file that
+answers file named in your instructions, from environment variables with the same names, or from your instructions
+themselves when they give the values in words ("install on a VM, host name hangar.example.org, versions file at …"):
+match each value to its name in the table below and use it exactly as given, as if it came from the file. Never guess a
+missing answer, and never take a default the table does not give: stop and report which names are missing. Secrets are never given as values: each one is the path of a file that
 holds it (read it with `"$(cat "$FILE")"` inside the command that needs it; never print it).
 
 | Name | Meaning | Needed |
@@ -62,10 +64,11 @@ holds it (read it with `"$(cat "$FILE")"` inside the command that needs it; neve
 | `HANGAR_INSTALL_HOSTNAME` | host name clients use | always |
 | `HANGAR_INSTALL_VERSIONS_URL` | address of `versions.json` | always |
 | `HANGAR_INSTALL_REGISTRY` | image registry, `<host[:port]>/<path>` (see below) | only to replace the one in the versions file |
+| `HANGAR_INSTALL_CHART` | chart address, `oci://<host[:port]>/<path>/hangar` (see below) | Kubernetes, only to replace `chart.reference` of the versions file (the chart is not where the images are) |
 | `HANGAR_INSTALL_CA_FILE` | private certificate authority of the registry and the site (PEM file) | if they use one |
 | `HANGAR_INSTALL_TOKEN_FILE` | file where you write the setup token (mode 0600), instead of showing it | without a person |
 | `HANGAR_INSTALL_ALLOW_DOCKER` | `yes`: the installer may install Docker | VM |
-| `HANGAR_INSTALL_TIMEOUT` | seconds to wait for Hangar to be healthy (default 1800) | VM, optional |
+| `HANGAR_INSTALL_TIMEOUT` | seconds to wait for Hangar to be healthy (default 1800; 3600 on a slow or emulated machine) | VM, optional |
 | `HANGAR_INSTALL_NAMESPACE` | namespace (default `hangar`) | Kubernetes |
 | `HANGAR_INSTALL_DB_HOST`, `_DB_PORT`, `_DB_NAME`, `_DB_USER` | PostgreSQL (port 5432, database and user `hangar` by default) | Kubernetes |
 | `HANGAR_INSTALL_DB_PASSWORD_FILE` | file holding the database password | Kubernetes |
@@ -87,11 +90,28 @@ done < answers.env
 
 At the end, without a person: write the token to `HANGAR_INSTALL_TOKEN_FILE` (`umask 077` first) and report the address
 and that file's path. If no token file is given, report the command that shows the token (`sudo /opt/hangar/bin/install.sh
-token` on a VM, the `kubectl logs` command of step 3.5 on Kubernetes), never the token itself.
+token` on a VM, the `kubectl logs` command of "Read the setup token" on Kubernetes), never the token itself.
+
+**The VM installer prints the setup token on its standard output when it succeeds** (`Setup token: <token> (single
+use)`). Do not send that output to a file that is kept, a log, or a pipeline's console: run it on a terminal, or keep
+only the lines you need, for example (without a person, writing the token file):
+
+```sh
+( umask 077; sudo bash install.sh install --hostname "$HANGAR_INSTALL_HOSTNAME" \
+    --versions-url "$HANGAR_INSTALL_VERSIONS_URL" --yes > /tmp/hangar-install.out 2>&1; echo "exit code $?" )
+sed -n 's/^Setup token: \([^ ]*\) .*/\1/p' /tmp/hangar-install.out > "$HANGAR_INSTALL_TOKEN_FILE"
+grep -v '^Setup token:' /tmp/hangar-install.out; rm -f /tmp/hangar-install.out
+```
+
+If the token line is missing (exit code 5, or the token was not in the server log yet), write the token file later
+with `sudo /opt/hangar/bin/install.sh token | sed -n 's/^Setup token: \([^ ]*\) .*/\1/p'`, which also prints the
+token on its standard output only.
 
 ## 2. Release files and registry
 
-The versions file lists each release with the address of its images and of its chart. Read them before installing:
+The versions file lists each release with the address of its images and of its chart, for both paths (VM and
+Kubernetes). Its address is the one the person (or the answers) gave; this site serves one at
+{{SITE_URL}}/releases/versions.json. Read it before installing:
 
 ```sh
 curl -fsS "$VERSIONS_URL" -o versions.json
@@ -110,12 +130,27 @@ Two addresses, never mixed up:
 - **The chart**: `chart.reference` of the versions file, for example `oci://registry.example.org/charts/hangar`, used as is
   by `helm install`, with `--version` = the Hangar version.
 
-**Check that the target reaches the registry** (host and port of the image registry), from the VM or from a cluster
-node:
+**Check that the target reaches the registry**, the way it will pull the images:
 
-```sh
-curl -sS -o /dev/null -w '%{http_code}\n' https://registry.example.org/v2/    # 200 or 401: reachable
-```
+- **VM**, before installing (Docker may not be there yet): `curl` from the VM itself.
+
+  ```sh
+  curl -sS -o /dev/null -w '%{http_code}\n' https://registry.example.org/v2/    # 200 or 401: reachable
+  ```
+
+- **Kubernetes**: pull one image through the container runtime of a node, which is what the pods do (a `curl` from a
+  node does not check the runtime's own certificate settings or mirrors). Use the backend image of the versions file:
+
+  ```sh
+  # on a node (ssh), as root:
+  crictl pull registry.example.org/hangar/hangar-backend:{{VERSION}}
+  # on kind, from the machine that runs it, for each node of `kind get nodes --name <cluster>`:
+  docker exec <node> crictl pull registry.example.org/hangar/hangar-backend:{{VERSION}}
+  ```
+
+  It must end with `Image is up to date for …`. Without shell access to the nodes, run one pod with that image
+  (`kubectl run hangar-pull-check --image=<image> --restart=Never --command -- true`, then `kubectl get pod
+  hangar-pull-check`: `ErrImagePull` or `ImagePullBackOff` means not reachable or not trusted; delete that pod after).
 
 If it does not answer, or answers with a certificate error: the registry is not reachable from the target (an address
 that only works on the machine that published, a firewall, a private certificate authority). Do not try other
@@ -128,15 +163,27 @@ images (a mirror: the images are pulled by their sha256 digest, so a copy made w
 When the site, the registry or the Ingress use a certificate signed by a private authority, make the authority trusted
 (file `ca.pem`), never turn checks off:
 
-- **VM**: system trust (for `curl` and the installer) and Docker trust (for the images), then no restart is needed:
+- **VM**: system trust, always (for `curl` and the installer):
 
   ```sh
   sudo cp ca.pem /usr/local/share/ca-certificates/hangar-ca.crt && sudo update-ca-certificates
-  sudo mkdir -p /etc/docker/certs.d/registry.example.org:5000
-  sudo cp ca.pem /etc/docker/certs.d/registry.example.org:5000/ca.crt
   ```
 
-  The folder name is the registry host and port exactly as in the image address (no port if it has none).
+  Docker (for the images) trusts the system's authorities **as they were when Docker started**. So:
+  - Docker is missing and the installer installs it, or the authority was already trusted by the system before Docker
+    started (for example a company authority in the machine's image): nothing more to do.
+  - Docker was already running when the authority was added: either restart Docker (`sudo systemctl restart docker`,
+    which restarts the containers already on the machine), or give the authority to Docker for that registry only, read
+    at each pull, no restart:
+
+    ```sh
+    sudo mkdir -p /etc/docker/certs.d/registry.example.org:5000
+    sudo cp ca.pem /etc/docker/certs.d/registry.example.org:5000/ca.crt
+    ```
+
+    The folder name is the registry host and port exactly as in the image address (no port if it has none).
+
+  When unsure, the copy into `/etc/docker/certs.d` is harmless.
 - **Helm** (the chart is in an OCI registry): add `--ca-file ca.pem` to `helm install`, `helm upgrade` and `helm pull`.
 - **Cluster nodes** (the images): each node's container runtime must trust the authority. With containerd, on each node
   (the containerd setting `config_path` must be `/etc/containerd/certs.d`):
@@ -169,9 +216,14 @@ When the site, the registry or the Ingress use a certificate signed by a private
 
 - Debian 12 or 13, or Ubuntu 22.04 or 24.04 LTS, `amd64` or `arm64`, with systemd. Check with `cat /etc/os-release`.
 - 2 CPUs and 4 GB of memory recommended (refused below 2 GB); 20 GB free under the data folder (`/var/lib/hangar`).
-  Check with `nproc`, `free -m`, `df -h /var/lib`. On a small or slow machine the first start takes longer (up to 20
-  minutes has been seen on an emulated machine): this is why the installer waits up to 1800 s by default.
-- Ports 80, 443 and 18000 to 18019 free: `sudo ss -ltnp '( sport = :80 or sport = :443 )'`.
+  Check with `nproc`, `free -m`, `df -h /var/lib`. On a small or slow machine the first start takes longer: the
+  installer waits up to 1800 s by default, and about 40 minutes has been seen on an emulated machine (no hardware
+  virtualization, `systemd-detect-virt` says `qemu`). **On a slow or emulated machine, add `--timeout 3600`.**
+- Ports 80, 443 and 18000 to 18019 free. This must print only its header line:
+
+  ```sh
+  sudo ss -ltnp '( sport = :80 or sport = :443 or ( sport >= :18000 and sport <= :18019 ) )'
+  ```
 - Root access through `sudo`.
 - Docker 24 or later with the Compose plugin is kept; if Docker is missing, the installer installs it from Docker's
   package repository. An older Docker stops the installer: ask the person before updating it.
@@ -189,8 +241,16 @@ sudo bash install.sh install --hostname hangar.example.org --versions-url {{SITE
 ```
 
 Replace `hangar.example.org` with the host name of step 1. Add `--registry <host[:port]>/<path>` only when the images
-must come from another registry than the one in the versions file (section 2), and `--timeout <seconds>` to wait longer
-than 1800 s. `--yes` avoids questions; drop it if the person wants to answer them.
+must come from another registry than the one in the versions file (section 2), and `--timeout 3600` on a slow or
+emulated machine (prerequisites). `--yes` avoids questions; drop it if the person wants to answer them.
+
+The first start can take many minutes. Follow it from a second shell:
+
+```sh
+sudo docker compose -p hangar logs -f backend
+```
+
+It is ready when the server writes `Hangar <version> (…) is up` and then the setup token line.
 
 All options:
 
@@ -244,6 +304,8 @@ Check: sudo /opt/hangar/bin/install.sh status
 Done.
 ```
 
+The token is on the standard output: see section 1.2 before redirecting it.
+
 Exit codes: 0 done; 1 refused or failed (the message says exactly what was left on the machine: nothing, or only
 Docker); 2 wrong usage; 3 update failed and the previous version was restored; 4 rollback failed and Hangar is stopped;
 5 Hangar is installed but was not healthy within the time limit: it keeps starting (next section).
@@ -257,7 +319,8 @@ first when something fails; every failure message ends with `Installer log: /var
 Hangar <version> is installed but was not healthy after 1800 s; it keeps starting in the background.
 ```
 
-This is not a failure: do not uninstall and do not run `install` again. Wait, then check every minute or two:
+This is not a failure: do not uninstall and do not run `install` again. Follow the start
+(`sudo docker compose -p hangar logs -f backend`), or check every minute or two:
 
 ```sh
 sudo /opt/hangar/bin/install.sh status
@@ -269,8 +332,24 @@ When it says `Health: OK` (exit code 0), get the token and the address:
 sudo /opt/hangar/bin/install.sh token
 ```
 
-If it stays `NOT OK` for more than 30 minutes, read `sudo docker compose -p hangar logs backend` and
-`/var/log/hangar/installer.log`, and report.
+If it stays `STARTING` for more than an hour, or says `NOT OK`, read `sudo docker compose -p hangar logs backend` and
+`/var/log/hangar/installer.log`, and report. Next time on that machine, use `--timeout 3600`.
+
+### What `status` says
+
+| Line | Value | Meaning | What to do |
+|---|---|---|---|
+| `Service:` | `active, enabled at boot` | The systemd service `hangar.service` started the containers, and starts them at boot. It does not wait for them to be healthy: read `Health`. | Nothing. |
+| `Service:` | `activating` | The service is starting the containers (a few seconds). | Run `status` again. |
+| `Service:` | `failed` | The containers could not be started (shown with `Health: NOT OK`). When Hangar is running anyway, `status` (with `sudo`) starts the service again and shows `active`. | Read `sudo journalctl -u hangar.service` and the server log; report. |
+| `Service:` | `inactive` | Hangar was stopped (`sudo systemctl stop hangar`). | `sudo systemctl start hangar` if the person wants it running. |
+| `Health:` | `OK` (exit code 0) | The four containers are healthy and the address answers. | Go on (token, checks). |
+| `Health:` | `STARTING` (exit code 1) | Nothing failed; the server is still starting (first start, slow machine). | Wait and follow the log; do not restart anything. |
+| `Health:` | `NOT OK` (exit code 1) | A container is stopped, missing or unhealthy. | Read the server log; `sudo systemctl restart hangar` once, then report if it stays. |
+| `Setup:` | `not finished` | Shown with `Health: OK` until the person finishes the setup. | Give the address and the token. |
+
+Never run `install` again on a machine where Hangar is installed: `status`, `token`, `update` and `uninstall` are the
+commands to use.
 
 ### Checks
 
@@ -553,17 +632,20 @@ tests:
 
 ### Commands
 
-Use the chart address and version of section 2 (`chart.reference`, here `oci://registry.example.org/charts/hangar`); add
-`--ca-file ca.pem` if the registry uses a private certificate authority:
+The chart address and version come from the versions file (section 2: `chart.reference` and `chart.version` of the
+release, here `oci://registry.example.org/charts/hangar`; its address is the one given by the person, or
+{{SITE_URL}}/releases/versions.json). Without a person, `HANGAR_INSTALL_CHART` replaces `chart.reference` when it is
+set. Add `--ca-file ca.pem` if the registry of the chart uses a private certificate authority:
 
 ```sh
 helm install hangar oci://registry.example.org/charts/hangar --version {{VERSION}} --namespace hangar -f values.yaml
 kubectl -n hangar rollout status deployment/hangar-backend --timeout=30m
 kubectl -n hangar rollout status deployment/hangar-frontend
-helm test hangar --namespace hangar
+helm test hangar --namespace hangar --hide-notes
 ```
 
-`helm test` must end with `Phase: Succeeded`.
+`helm test` must end with `Phase: Succeeded` (`--hide-notes` keeps the result at the end of the output instead of
+under the installation notes; add `--logs` to see what the test pod printed when it fails).
 
 ### Check through the Ingress
 
@@ -571,10 +653,30 @@ helm test hangar --namespace hangar
 curl -s -o /dev/null -w '%{http_code}\n' https://hangar.example.org/api/v1/setup
 ```
 
-It must answer `200`. Add `--cacert ca.pem` when the certificate comes from a private authority, and
-`--resolve hangar.example.org:443:<address of the Ingress>` when the name is not in DNS yet (`kubectl get ingress -n
-hangar` shows the address). `000` or a certificate error: the Ingress, its certificate or the DNS name is not ready;
-never switch to plain HTTP to get around it.
+It must answer `200`. Add `--cacert ca.pem` when the certificate comes from a private authority.
+
+The command above assumes the Ingress controller answers on port 443 of the host name. Do not assume it when it may not:
+find the HTTPS port and address of the Ingress controller first, then use them.
+
+```sh
+kubectl get ingress -n hangar                       # ADDRESS: where the Ingress answers (may be empty on kind)
+kubectl get svc -A -l app.kubernetes.io/component=controller   # ingress-nginx: type, EXTERNAL-IP, PORT(S)
+```
+
+- `LoadBalancer` with an external address and `443:…`: port 443 of that address.
+- `NodePort` (`443:31443/TCP`): port `31443` of a node's address.
+- kind: the host port mapped to the controller in the cluster configuration (`extraPortMappings`, `hostPort`), on
+  `127.0.0.1`; ask the person who made the cluster, or read `docker port <cluster>-control-plane`.
+
+Then, with that address and port (`PORT` and `ADDR` below), when the name is not in DNS yet:
+
+```sh
+curl -s -o /dev/null -w '%{http_code}\n' --resolve "hangar.example.org:$PORT:$ADDR" "https://hangar.example.org:$PORT/api/v1/setup"
+```
+
+`000` or a certificate error: the Ingress, its certificate or the DNS name is not ready; never switch to plain HTTP to
+get around it. A port other than 443 is only for this check: clients and the setup use the public address
+`https://<ingress.host>/`, which the person's network must route to the Ingress.
 
 ### Read the setup token
 
@@ -629,7 +731,8 @@ Give the person, once: the address (`https://<host>/`) and the setup token (with
 | `Cannot read the versions file at …` | Check the address; with a private authority, make it trusted (section 2). |
 | `Cannot download the image <reference> of Hangar …: <Docker's answer>.` | The reference shown is what was pulled. Unknown host, timeout, connection refused: the registry is not reachable from this machine; certificate error: trust its authority (section 2); not found: wrong `--registry` (it is `<host[:port]>/<path>`, the part before `hangar-backend`). Then run `install` again. |
 | `Docker … was installed and is kept; Hangar was not installed.` | Only Docker was added. Fix the cause shown above it, then run `install` again. |
-| `Hangar … is installed but was not healthy after … s` (exit code 5) | Not a failure: wait, `sudo /opt/hangar/bin/install.sh status` until `Health: OK`, then `sudo /opt/hangar/bin/install.sh token`. |
+| `Hangar … is installed but was not healthy after … s` (exit code 5) | Not a failure: wait (`sudo docker compose -p hangar logs -f backend`), `sudo /opt/hangar/bin/install.sh status` until `Health: OK`, then `sudo /opt/hangar/bin/install.sh token`. Next time on a slow machine: `--timeout 3600`. |
+| `status`: `Service: failed` | See "What `status` says". With `Health: OK`, run `status` with `sudo`: it starts the service again. |
 | `Hangar … did not become healthy in … s` (update, exit code 3) | The previous version was restored. Read `sudo docker compose -p hangar logs backend`; on a slow machine, run `update` again with `--timeout 3600`. |
 | Kubernetes pods in `ImagePullBackOff` | `kubectl -n hangar describe pod <pod>` names the image: check `image.registry` (the part before `hangar-backend`) and that the nodes reach and trust the registry (section 2). |
 | Servers not ready on Kubernetes, log says the database is too old | PostgreSQL 17 or later is needed. |
