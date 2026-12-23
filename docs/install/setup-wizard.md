@@ -92,10 +92,11 @@ Your own certificate and its private key, in PEM format, pasted or chosen as fil
 "Hangar encrypts stored passwords and secrets with this key. Keep a copy in a safe place: without it, a restored backup
 cannot read its secrets."
 
-- If Hangar made the key, the step shows its **Key ID** and its value, **Shown once**, with **Copy** and **Download**
-  (a `hangar-encryption-key.json` file). Tick **I have stored this key in a safe place** to go on. Once the step is
-  validated, no screen, API or archive shows the key again.
-- If your deployment provides the key, the step says so: "The encryption key is provided by your deployment ({key ID}).
+- If Hangar made the key, or if the VM installer or the Helm chart made the key file for you, the step shows its
+  **Key ID** and its value, **Shown once**, with **Copy** and **Download** (a `hangar-encryption-key.json` file). Tick
+  **I have stored this key in a safe place** to go on. Once the step is validated, no screen, API or archive shows the
+  key again.
+- If you gave Hangar your own key file, the step says so: "The encryption key is provided by your deployment ({key ID}).
   Keep the copy you used to install Hangar."
 
 ## 4. Formats {#formats}
