@@ -53,6 +53,14 @@ test('the old documentation address of a guide leads to the guide', async ({ pag
   await expect(page.locator('h1')).toHaveText('Install on a VM');
 });
 
+test('the /docs address of the upgrade guide keeps the section named by the installer', async ({ page }) => {
+  for (const section of ['postgresql', 'rollback-failed', 'rollback']) {
+    await page.goto(`/docs/install/upgrade#${section}`);
+    await expect(page).toHaveURL(new RegExp(`/install/upgrade/?#${section}$`));
+    await expect(page.locator(`[id="${section}"]`)).toHaveCount(1);
+  }
+});
+
 test('theme: follows the system, and the switch forces light or dark', async ({ browser }) => {
   for (const [schema, fond] of [
     ['light', 'rgb(244, 246, 248)'],

@@ -284,7 +284,10 @@ Options:
                             Same value as image.registry of the Helm chart, e.g. registry.example.org/hangar
   --versions-url <url>      Address of the versions file
   --proxy <url>             Outgoing HTTP proxy for the installer and for Hangar
-  --timeout <seconds>       How long to wait for Hangar to be healthy (default: 1800; kept for updates)
+  --timeout <seconds>       How long the installation waits for Hangar to be healthy (default: 1800; kept)
+  --update-timeout <seconds>
+                            How long an update or a rollback waits for Hangar to be healthy; a new version that is
+                            not healthy by then is rolled back (default: 600; kept)
   --purge                   uninstall: also delete data, configuration and backups
   --force                   install: try on a system that is not supported
   --yes                     Do not ask anything
@@ -452,6 +455,8 @@ and keep `ingress.tls.secretName: hangar-tls`: cert-manager creates that Secret.
 `storage.s3.endpoint: http://minio.<namespace>.svc.cluster.local:9000`. For a shared volume instead of S3:
 `storage.type: file` and `storage.file.existingClaim` (or `storage.file.storageClass` and `storage.file.size`). For
 docker repositories: `docker.enabled: true`, `docker.portRange`, and `docker.tls.secretName` for HTTPS on those ports.
+With `docker.service.type: NodePort`, each node port is the port itself, so the node port range of the cluster
+(`--service-node-port-range`, `30000-32767` by default) must hold `docker.portRange`.
 
 The complete values file of the chart, with every value and its comment:
 
@@ -585,7 +590,9 @@ docker:
   # First and last port, 100 ports at most.
   portRange: "18000-18019"
   service:
-    # LoadBalancer or NodePort
+    # LoadBalancer or NodePort. With NodePort, each node port is the port itself (18000, 18001…), so that the address
+    # <host>:<port> shown by Hangar is the one docker clients reach: the node port range of the cluster
+    # (--service-node-port-range of the Kubernetes API server, 30000-32767 by default) must hold docker.portRange.
     type: LoadBalancer
     annotations: {}
   tls:
@@ -733,7 +740,7 @@ Give the person, once: the address (`https://<host>/`) and the setup token (with
 | `Docker … was installed and is kept; Hangar was not installed.` | Only Docker was added. Fix the cause shown above it, then run `install` again. |
 | `Hangar … is installed but was not healthy after … s` (exit code 5) | Not a failure: wait (`sudo docker compose -p hangar logs -f backend`), `sudo /opt/hangar/bin/install.sh status` until `Health: OK`, then `sudo /opt/hangar/bin/install.sh token`. Next time on a slow machine: `--timeout 3600`. |
 | `status`: `Service: failed` | See "What `status` says". With `Health: OK`, run `status` with `sudo`: it starts the service again. |
-| `Hangar … did not become healthy in … s` (update, exit code 3) | The previous version was restored. Read `sudo docker compose -p hangar logs backend`; on a slow machine, run `update` again with `--timeout 3600`. |
+| `Hangar … did not become healthy in … s` (update, exit code 3) | The previous version was restored. Read `sudo docker compose -p hangar logs backend`; on a slow machine, run `update` again with `--update-timeout 3600`. |
 | Kubernetes pods in `ImagePullBackOff` | `kubectl -n hangar describe pod <pod>` names the image: check `image.registry` (the part before `hangar-backend`) and that the nodes reach and trust the registry (section 2). |
 | Servers not ready on Kubernetes, log says the database is too old | PostgreSQL 17 or later is needed. |
 | Uploads fail with 413 | Ingress annotation `nginx.ingress.kubernetes.io/proxy-body-size: "0"` (ingress-nginx). |
@@ -749,6 +756,7 @@ Every refusal of the installer:
 - `Not confirmed. Nothing was changed.`
 - `--docker-ports: use <first>-<last>, for example 18000-18019.`
 - `--timeout: use a number of seconds between 60 and 86400.`
+- `--update-timeout: use a number of seconds between 60 and 86400.`
 - `--registry: use <host[:port]>/<path>, for example registry.example.org/hangar (no https://).`
 - `--hostname: not a valid host name: <…>`
 - `--http-port, --https-port: use a port number.`
@@ -786,8 +794,8 @@ Every refusal of the installer:
 ## 7. Later: upgrade and uninstall
 
 VM: `sudo /opt/hangar/bin/install.sh update` (latest stable version) or `update --to X.Y.Z`. It backs up the database and
-the configuration, updates, and rolls back by itself if the new version is not healthy within the time limit (1800 s,
-or the `--timeout` given at installation; exit code 3). `sudo /opt/hangar/bin/install.sh rollback` goes back to the
+the configuration, updates, and rolls back by itself if the new version is not healthy within the time limit (600 s,
+or the `--update-timeout` given at installation; exit code 3). `sudo /opt/hangar/bin/install.sh rollback` goes back to the
 version before the last update, and loses what changed since. `sudo /opt/hangar/bin/install.sh backup` backs up at any
 time. `sudo /opt/hangar/bin/install.sh uninstall` removes Hangar and keeps data, configuration and backups.
 

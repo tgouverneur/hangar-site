@@ -35,7 +35,11 @@ The update runs these steps. Hangar keeps running until the new version is downl
    in `/var/backups/hangar/<date>-<version>/`. If the backup fails, it starts the running version again and changes
    nothing else (`Backup failed: <reason>. Nothing was changed.`).
 5. It starts the new version, which migrates the database.
-6. It waits for the health check: 1800 seconds at most, or the `--timeout` given at installation.
+6. It waits for the health check: 600 seconds at most, or the `--update-timeout` given at installation (60 to 86400
+   seconds, kept in `/etc/hangar/install.conf`; `--update-timeout` on the `update` command line changes it for that
+   update only). The same limit applies when the running version is started again after a failed backup, and when the
+   previous version is started again during a rollback. It is separate from `--timeout`, which only bounds the first
+   start at installation (1800 seconds by default).
 
 **Expected result:** `Hangar updated from <a> to <b>.` and code 0. The three most recent backups are kept, older ones are
 deleted.
@@ -58,12 +62,20 @@ sudo /opt/hangar/bin/install.sh rollback
 It tells you what will be lost (`Changes made since <date> will be lost.`) and asks you to type the host name, or takes
 `--yes`. Without a previous version and its backup, it answers `Nothing to roll back to.`
 
+If the machine stops during an update, Hangar starts again with the version that was running and says so: when that is
+not the version you had before, check it with `sudo /opt/hangar/bin/install.sh status`, then run
+`sudo /opt/hangar/bin/install.sh rollback` if you want the previous version back.
+
+### If the rollback fails {#rollback-failed}
+
 If the automatic rollback fails too, the installer stops Hangar, prints
-`Rollback failed. Hangar is stopped. Backup: <folder>. See the upgrade guide.` and tries nothing else (code 4). Read
+`Rollback failed. Hangar is stopped. Backup: <folder>. See <site>/docs/install/upgrade#rollback-failed.` and tries
+nothing else (code 4); `<site>` is the address of the Hangar site, and an installer that does not know it names this
+section instead (`the page "Upgrade Hangar" of the Hangar documentation (install/upgrade#rollback-failed)`). Read
 `/var/log/hangar/installer.log` and the log of the server (`cd /opt/hangar/current && sudo docker compose -p hangar logs
-backend`), fix the cause (a full disk, Docker not answering), then run
-`sudo /opt/hangar/bin/install.sh rollback` again. The backup folder named in the message holds everything needed:
-`manifest.json` lists its files and their SHA-256.
+backend`), fix the cause (a full disk, Docker not answering, a backup file that no longer
+matches its checksum), then run `sudo /opt/hangar/bin/install.sh rollback` again. The backup folder named in the message
+holds everything needed: `manifest.json` lists its files and their SHA-256.
 
 ## 3. Back up at any time {#backup}
 
@@ -76,9 +88,11 @@ sudo /opt/hangar/bin/install.sh backup
 The backup holds the database and the configuration. It does not hold the files of the components (under
 `/var/lib/hangar/hangar/blobs`, or in your S3 bucket): back them up with your usual tools.
 
+### A new major version of PostgreSQL {#postgresql}
+
 A new major version of PostgreSQL is never installed silently: if a version of Hangar needs one, `update` stops before
-changing anything (`This version needs PostgreSQL <n>; see the upgrade guide.`), and the steps will be given here with
-that version.
+changing anything (`This version needs PostgreSQL <n>; see <site>/docs/install/upgrade#postgresql.`). Hangar keeps
+running the version you have. The steps to follow will be given here with the version of Hangar that needs it.
 
 ## 4. On Kubernetes: back up, then helm upgrade {#kubernetes}
 
