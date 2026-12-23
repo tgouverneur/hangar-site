@@ -30,17 +30,20 @@ sudo /opt/hangar/bin/install.sh status
 | `Port 443 is already used by …` | Stop the program it names, or choose other ports with `--http-port` and `--https-port`. |
 | `Hangar is already installed (version …). Use 'update' or 'uninstall'.` | Hangar is there: [upgrade](upgrade.md#vm) it, or [uninstall](uninstall.md#vm) it first. |
 | `Docker … is too old (24 or later needed).` | Update Docker yourself, then run the installer again. |
-| `Hangar did not become healthy in 300 s. See the server log: sudo docker compose -p hangar logs backend` | Hangar is left running for you to look at: read the log of the server. A slow disk or too little memory are the usual causes. |
+| `Hangar … is installed but was not healthy after … s; it keeps starting in the background.` (code 5) | Not a failure: wait, run `sudo /opt/hangar/bin/install.sh status` until `Health: OK`, then `sudo /opt/hangar/bin/install.sh token`. If it stays `NOT OK`, read the log of the server. A slow disk or too little memory are the usual causes; `--timeout` waits longer next time. |
+| `Cannot download the image <reference> of Hangar …: <answer of Docker>.` | The reference is the image that was pulled. The registry is not reachable from this machine, or its certificate authority is not trusted (`/etc/docker/certs.d/<host[:port]>/ca.crt`), or `--registry` is wrong: it is `<host[:port]>/<path>`, the part before `hangar-backend`. |
+| `Docker … was installed and is kept; Hangar was not installed.` | Only Docker was added: fix the cause shown just before, then run the installer again. |
 | `Another installer action is running (pid …).` | Wait for it to end. |
 | `No address for the versions file: use --versions-url <url>.` | Give the address of the versions file with `--versions-url`. |
 | `Cannot read the versions file at …` | Check the address (`--versions-url`) and the outbound proxy (`--proxy`). |
 
 ### Lost the setup token? {#vm-token}
 
-The installer shows the token once. As long as the setup is not finished, the server writes it in its log when it starts:
+The installer shows the token once. As long as the setup is not finished, this command shows it again (it reads it in
+the log of the server):
 
 ```sh
-cd /opt/hangar/current && sudo docker compose -p hangar logs backend | grep -i 'setup token'
+sudo /opt/hangar/bin/install.sh token
 ```
 
 ### The browser warns about the certificate {#vm-certificate}
@@ -58,6 +61,8 @@ refused, and the previous one stays in place.
 - `Confirmation needed: run again with --yes. Nothing was changed.`
 - `Not confirmed. Nothing was changed.`
 - `--docker-ports: use <first>-<last>, for example 18000-18019.`
+- `--timeout: use a number of seconds between 60 and 86400.`
+- `--registry: use <host[:port]>/<path>, for example registry.example.org/hangar (no https://).`
 - `--hostname: not a valid host name: <…>`
 - `--http-port, --https-port: use a port number.`
 - `--docker-ports: use a range of 1 to 100 ports, for example 18000-18019.`
@@ -78,10 +83,8 @@ refused, and the previous one stays in place.
 - `The Docker Compose plugin (v2) is missing. Install it, then run the installer again.`
 - `Docker is missing. Install Docker 24 or later with the Compose plugin, then run the installer again.`
 - `Docker was installed but 'docker compose' does not work.`
-- `The images of Hangar <…> could not be downloaded or do not match the versions file. Nothing was installed.`
 - `The installer of Hangar <…> could not be downloaded or its checksum is wrong.`
-- `Hangar could not be started. See: <…>`
-- `Hangar did not become healthy in <…> s. See the server log: sudo docker compose -p <…> logs backend`
+- `Hangar is installed but could not be started. See the server log: sudo docker compose -p <…> logs backend`
 - `No update request.`
 - `Refused update request: <…>.`
 - `Hangar is not installed. Use 'install'.`
@@ -89,6 +92,8 @@ refused, and the previous one stays in place.
 - `Hangar is not installed.`
 - `Nothing to roll back to.`
 - `Backup failed: <…>.`
+- `The setup is already finished: there is no setup token any more. Sign in with the administrator account.`
+- `No setup token in the server log yet: Hangar is still starting. Check with: sudo <…>/bin/install.sh status`
 <!-- /generated:installer-errors -->
 
 ## 2. On Kubernetes {#kubernetes}

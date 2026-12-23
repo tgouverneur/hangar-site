@@ -20,7 +20,12 @@ certificate, never by Hangar itself.
 - Somewhere to store the files of the components: an S3 bucket and its access keys (AWS S3, MinIO, or any S3 service), or a
   volume in `ReadWriteMany` mode that every server replica can mount.
 - The registry that holds the `hangar-backend` and `hangar-frontend` images of version {{VERSION}}. No public registry is
-  configured yet: you must set `image.registry`.
+  configured yet: you must set `image.registry`, the part of the image address before the image name (for
+  `registry.example.org/hangar/hangar-backend:{{VERSION}}`, it is `registry.example.org/hangar`). The chart itself has
+  another address, `oci://<host>/charts/hangar`: the versions file gives both. If the registry uses a private certificate
+  authority, the nodes' container runtime must trust it, and Helm needs `--ca-file <authority file>`.
+- A certificate without cert-manager: create the Secret yourself, from the certificate chain and its key:
+  `kubectl -n hangar create secret tls hangar-tls --cert=fullchain.pem --key=privkey.pem`.
 - Room for the servers: each replica asks for 1 CPU and 2 GiB of memory (3 GiB at most). There are two by default.
 
 **Expected result:** `kubectl version` answers with a server version of {{KUBE_VERSION}} or later, and you know the host,
@@ -90,12 +95,12 @@ The values you are most likely to change:
 
 | Value | Default | What it does |
 |---|---|---|
-| `image.registry` | (none) | Registry of the Hangar images. Required. |
+| `image.registry` | (none) | Where the images are, before the image name (`registry.example.org/hangar`). Required. |
 | `database.host` | (none) | Host of your PostgreSQL database. Required. |
 | `database.port`, `database.name`, `database.user` | `5432`, `hangar`, `hangar` | Where to connect. |
 | `database.existingSecret` | (none) | Secret with the password, key `password`. Required. |
 | `storage.type` | `s3` | `s3`, or `file` for a shared volume. The setup assistant keeps this choice. |
-| `storage.s3.endpoint` | (empty: AWS) | Address of your S3 service. |
+| `storage.s3.endpoint` | (empty: AWS) | Address of your S3 service: `https://…`, or `http://…` inside the cluster (MinIO). Path-style requests. |
 | `storage.s3.bucket`, `storage.s3.region` | `hangar`, `us-east-1` | Bucket and region. |
 | `storage.s3.existingSecret` | (none) | Secret with `accessKey` and `secretKey`. Required with `s3`. |
 | `storage.file.existingClaim` | (empty) | With `file`: an existing claim; or set `storage.file.storageClass` and `storage.file.size`. |
@@ -115,13 +120,15 @@ The values you are most likely to change:
 
 <!-- generated:chart-values -->
 ```yaml
-# Hangar on Kubernetes (X-012, D-030). Every value is described in values.schema.json and on the Kubernetes installation
-# guide of the Hangar site. Hangar brings no database, no object storage and no ingress controller: you provide them.
-# Secrets are never written here: each one is read from a Kubernetes Secret that you create (RG-INSTALLATION-008).
+# Hangar on Kubernetes. Every value is described below (types: values.schema.json). Hangar brings no database, no object
+# storage and no ingress controller: you provide them. Secrets are never written here: each one is read from a
+# Kubernetes Secret that you create.
 
 image:
-  # Registry that holds the hangar-backend and hangar-frontend images. Required: no public registry is configured yet
-  # (D-034). Example: registry.example.org/hangar
+  # Where the images are, without the image name: the images are <registry>/hangar-backend:<version> and
+  # <registry>/hangar-frontend:<version>. Required (no public registry yet). Example: registry.example.org/hangar
+  # This is not the address of the chart (oci://<host>/charts/hangar): both are given in the versions file.
+  # A registry with a private certificate authority: the nodes' container runtime must trust it.
   registry: ""
   backend:
     repository: hangar-backend
@@ -134,7 +141,7 @@ image:
   # Names of existing image pull Secrets.
   pullSecrets: []
 
-# PostgreSQL 17 or later, provided by you (X-004, RG-INSTALLATION-003). The chart creates neither the database nor the user.
+# PostgreSQL 17 or later, provided by you. The chart creates neither the database nor the user.
 database:
   host: ""
   port: 5432
@@ -143,12 +150,14 @@ database:
   # Secret holding the password under the key "password". Required. A password written here is refused.
   existingSecret: ""
 
-# Where component files are stored (X-007, RG-INSTALLATION-004). The setup assistant offers this choice as is.
+# Where component files are stored. The setup assistant offers this choice as is.
 storage:
   # s3 (default) or file
   type: s3
   s3:
-    # Leave empty for AWS S3; for another S3 service, its address (https://s3.example.org).
+    # Leave empty for AWS S3; for another S3 service, its address: https://s3.example.org, or http:// for a service
+    # inside the cluster (MinIO for example; the keys then travel unencrypted). Requests use path-style addressing
+    # (<endpoint>/<bucket>/<key>), which MinIO and most S3-compatible services accept.
     endpoint: ""
     region: us-east-1
     bucket: hangar
@@ -163,7 +172,7 @@ storage:
     accessMode: ReadWriteMany
 
 backend:
-  # Two replicas or more: Hangar runs as a cluster (X-002).
+  # Two replicas or more: Hangar runs as a cluster.
   replicas: 2
   resources:
     requests:
@@ -171,7 +180,7 @@ backend:
       memory: 2Gi
     limits:
       memory: 3Gi
-  # Java memory (RG-SOCLE-042): heap and direct memory together stay below the memory limit.
+  # Java memory: heap and direct memory together stay below the memory limit.
   java:
     minMemory: 512m
     maxMemory: 2g
@@ -208,8 +217,8 @@ frontend:
   tolerations: []
   podAnnotations: {}
 
-# HTTPS is handled in front of Hangar, by the Ingress and its certificate (cert-manager for example), never by Hangar
-# (D-031, RG-INSTALLATION-006).
+# HTTPS is handled in front of Hangar, by the Ingress and its certificate (cert-manager, or a TLS Secret you create),
+# never by Hangar.
 ingress:
   enabled: true
   className: ""
@@ -223,13 +232,15 @@ ingress:
   # With cert-manager: cert-manager.io/cluster-issuer: <issuer>
   annotations: {}
   tls:
-    # Secret holding the certificate of the host (created by you or by cert-manager). Empty: no TLS on the Ingress.
+    # Secret of type kubernetes.io/tls holding the certificate of the host: created by cert-manager, or by you with
+    #   kubectl -n <namespace> create secret tls hangar-tls --cert=<certificate chain file> --key=<private key file>
+    # Empty: no TLS on the Ingress.
     secretName: ""
   # Set to true when HTTPS is terminated before the Ingress (a load balancer in front of it) and tls.secretName is empty:
   # the session cookie is then marked Secure.
   httpsUpstream: false
 
-# Ports of the docker repositories (RG-INSTALLATION-007, Q-INSTALLATION-001). Each docker repository answers on its own
+# Ports of the docker repositories. Each docker repository answers on its own
 # port, which an Ingress cannot route: when enabled, a Service publishes the port range and a relay in the screens' pods
 # forwards it to the servers, with TLS when a certificate is given.
 docker:
@@ -255,12 +266,12 @@ docker:
 
 secrets:
   keys:
-    # Secret holding "keys.json", the keys that encrypt the secrets Hangar stores (RG-SECURITE-122). Empty: the chart
-    # creates "<release>-keys" once, with a random 256-bit key, keeps it on upgrade and on uninstall
-    # (RG-INSTALLATION-008, Q-INSTALLATION-002). Keep a copy of it in a safe place.
+    # Secret holding "keys.json", the keys that encrypt the secrets Hangar stores. Empty: the chart creates
+    # "<release>-keys" once, with a random 256-bit key, and keeps it on upgrade and on uninstall. Keep a copy of it in a
+    # safe place.
     existingSecret: ""
 
-# Address of the public versions file read by Hangar to warn the administrator of a new version (X-017, D-035).
+# Address of the public versions file read by Hangar to warn the administrator of a new version.
 # Empty: Hangar's own default. Can be changed or turned off in the setup assistant.
 versionsUrl: ""
 
@@ -322,8 +333,17 @@ kubectl logs -n hangar -l app.kubernetes.io/instance=hangar,app.kubernetes.io/co
 ```
 <!-- /generated:token-command -->
 
-**Expected result:** one line per server, ending with `enter the setup token:` followed by the token (the same on every
-server). Keep it to yourself: whoever has it can set Hangar up.
+**Expected result:** one line per server, `Hangar is not set up yet. Open https://hangar.example.org/ in a browser and
+enter the setup token:` followed by the token: it is the same token on every line. Keep it to yourself: whoever has it can
+set Hangar up.
+
+Check that the Ingress answers (add `--cacert <authority file>` for a private certificate authority):
+
+```sh
+curl -s -o /dev/null -w '%{http_code}\n' https://hangar.example.org/api/v1/setup
+```
+
+**Expected result:** `200`.
 
 ## 6. Finish the setup in your browser {#setup}
 

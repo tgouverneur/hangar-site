@@ -149,15 +149,25 @@ test('/install-hangar.md: Markdown, every section, no placeholder left (R-I-33)'
   for (const s of [
     '## What Hangar is',
     '## Rules you must follow',
-    '## 1. Ask the person first',
-    '## 2. Path A: install on a VM',
-    '## 3. Path B: install on Kubernetes',
-    '## 4. Hand over to the person',
-    '## 5. Known problems',
-    '## 6. Later: upgrade and uninstall',
+    '## 1. Get the answers',
+    '### 1.2 Without a person (answers given in advance)',
+    '## 2. Release files and registry',
+    '### Private certificate authority',
+    '## 3. Path A: install on a VM',
+    '### When the time limit is reached (exit code 5)',
+    '## 4. Path B: install on Kubernetes',
+    '### Check through the Ingress',
+    '## 5. Hand over to the person',
+    '## 6. Known problems',
+    '## 7. Later: upgrade and uninstall',
   ]) {
     expect(t).toContain(s);
   }
+  // Essai X-013 : rien d'interne au projet (exigences, décisions, règles, questions) dans ce que lit l'utilisateur.
+  expect(t).not.toMatch(/\b(X|D|RG-[A-Z]+|Q-[A-Z]+|F-[A-Z]+|E-[A-Z]+|R-I)-\d{2,3}\b/);
+  expect(t).toContain('install.sh token');
+  expect(t).toContain('kubectl -n hangar create secret tls hangar-tls');
+  expect(t).toContain('/var/log/hangar/installer.log');
   expect(t).toMatch(/This guide describes Hangar \d+\.\d+\.\d+/);
   expect(t).not.toMatch(/\{\{[A-Z_]+\}\}|<!-- \/?generated:/);
   expect(t).toContain('helm install hangar');

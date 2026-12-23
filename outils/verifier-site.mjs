@@ -98,9 +98,15 @@ exiger(
   (t) =>
     !/<!-- \/?generated:/.test(t) &&
     !/\{\{[A-Z_]+\}\}/.test(t) &&
-    ['## What Hangar is', '## Rules you must follow', '## 1. Ask the person first', '## 2. Path A: install on a VM', '## 3. Path B: install on Kubernetes', '## 4. Hand over to the person', '## 5. Known problems', '## 6. Later: upgrade and uninstall'].every((s) => t.includes(s)),
+    ['## What Hangar is', '## Rules you must follow', '## 1. Get the answers', '## 2. Release files and registry', '## 3. Path A: install on a VM', '## 4. Path B: install on Kubernetes', '## 5. Hand over to the person', '## 6. Known problems', '## 7. Later: upgrade and uninstall'].every((s) => t.includes(s)),
   'a section is missing, or a value or a generated-block marker was left',
 );
+// What the reader gets (the guide for assistants, the index for language models) names nothing internal to the project:
+// no requirement, decision, rule or question number.
+const INTERNE = /\b(X|D|RG-[A-Z]+|Q-[A-Z]+|F-[A-Z]+|E-[A-Z]+|R-I)-\d{2,3}\b/;
+for (const f of ['install-hangar.md', 'llms.txt']) {
+  exiger(f, (t) => !INTERNE.test(t), `names an internal reference (${(fs.existsSync(path.join(dist, f)) && fs.readFileSync(path.join(dist, f), 'utf8').match(INTERNE)?.[0]) || ''})`);
+}
 // The guide names the version it was built for: the release's when a release is given (HANGAR_VERSION or the X.Y.Z folder
 // of HANGAR_PUBLICATION_DIR), so that a session that follows it installs a chart that exists.
 exiger(
