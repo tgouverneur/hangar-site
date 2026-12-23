@@ -17,14 +17,18 @@ address of Hangar and the setup token. The same script updates, backs up, rolls 
   tries anyway, at your own risk.
 - At least 2 CPUs and 4 GB of memory (the installer warns below that, and refuses below 2 GB), and 20 GB free for the
   data, under `/var/lib/hangar` by default.
-- Ports 80 and 443 free, and the ports of the docker repositories (18000 to 18019 by default).
+- Ports 80 and 443 free, and the ports of the docker repositories (18000 to 18019 by default). This prints only its
+  header line when they are all free: `sudo ss -ltnp '( sport = :80 or sport = :443 or ( sport >= :18000 and sport <= :18019 ) )'`.
 - A host name that clients use to reach the machine, for example `hangar.example.org`, already in your DNS.
 - Root access (`sudo`), and access to the versions file and to the image registry. No public address is configured yet:
   give the versions file with `--versions-url`; the registry is the one the versions file names, unless you give another
   one with `--registry <host[:port]>/<path>`: the part of the image address before `hangar-backend` (for
   `registry.example.org/hangar/hangar-backend`, it is `registry.example.org/hangar`), the same value as `image.registry`
-  of the Helm chart. If the registry uses a private certificate authority, copy it to
-  `/etc/docker/certs.d/<host[:port]>/ca.crt` (and to the system's trusted authorities for the site).
+  of the Helm chart. If the registry or the site use a private certificate authority, add it to the system's trusted
+  authorities (`/usr/local/share/ca-certificates/`, then `update-ca-certificates`). Docker reads them when it starts:
+  if Docker was already running when you added the authority, restart it, or copy the authority to
+  `/etc/docker/certs.d/<host[:port]>/ca.crt` (read at each pull, no restart). When the installer installs Docker, the
+  system's authorities are enough.
 
 Docker 24 or later with the Compose plugin is kept if it is there; otherwise the installer installs it from Docker's package
 repository. An older Docker is never updated for you: the installer stops and asks you to update it.
@@ -67,8 +71,12 @@ The token is shown on your terminal only: it is written in no file and in no log
 `sudo /opt/hangar/bin/install.sh token` shows it again as long as the setup is not finished.
 
 The installer waits up to 1800 seconds for Hangar to be healthy (`--timeout` changes it). On a slow machine the first start
-can take longer: the installer then ends with code 5 and says that Hangar keeps starting. Wait, run
-`sudo /opt/hangar/bin/install.sh status` until it says `Health: OK`, then `sudo /opt/hangar/bin/install.sh token`.
+can take longer (about 40 minutes on an emulated machine): use `--timeout 3600` there. Follow the start with
+`sudo docker compose -p hangar logs -f backend`. If the time runs out, the installer ends with code 5 and says that Hangar
+keeps starting. Wait, run `sudo /opt/hangar/bin/install.sh status` until it says `Health: OK`, then
+`sudo /opt/hangar/bin/install.sh token`.
+
+The token is printed on the installer's standard output: do not redirect that output to a file or a log that is kept.
 
 ### Options {#options}
 
@@ -129,6 +137,15 @@ sudo /opt/hangar/bin/install.sh status
 
 **Expected result:** the version, the address, `Service: active, enabled at boot`, the state of each service (proxy, server,
 screens, PostgreSQL) and `Health: OK`. The command ends with code 0 when Hangar is healthy, 1 otherwise.
+
+| Line | Meaning |
+|---|---|
+| `Service: active` | The system service started the containers, and starts them at boot. It does not wait for them to be healthy. |
+| `Service: failed` | The containers could not be started. If Hangar is running anyway, `status` (with `sudo`) starts the service again. |
+| `Service: inactive` | Hangar was stopped with `systemctl stop hangar`. |
+| `Health: OK` | Every container is healthy and the address answers. |
+| `Health: STARTING` | Nothing failed; Hangar is still starting. Wait; do not restart anything. |
+| `Health: NOT OK` | A container is stopped or unhealthy: read the server log, then `sudo systemctl restart hangar` once. |
 
 Hangar is a system service: it starts again by itself when the machine restarts. The journal of the service shows when
 it started and stopped; the log of the server is read with `docker compose`.

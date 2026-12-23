@@ -107,6 +107,44 @@ const INTERNE = /\b(X|D|RG-[A-Z]+|Q-[A-Z]+|F-[A-Z]+|E-[A-Z]+|R-I)-\d{2,3}\b/;
 for (const f of ['install-hangar.md', 'llms.txt']) {
   exiger(f, (t) => !INTERNE.test(t), `names an internal reference (${(fs.existsSync(path.join(dist, f)) && fs.readFileSync(path.join(dist, f), 'utf8').match(INTERNE)?.[0]) || ''})`);
 }
+// The same for every page and file the site serves (documentation pages, their Markdown copies, scripts, styles), and
+// the checklist of the guide for what the second trial of the guide showed missing.
+{
+  const servis = [];
+  const parcourir = (d) => {
+    for (const n of fs.readdirSync(d)) {
+      const p = path.join(d, n);
+      if (fs.statSync(p).isDirectory()) parcourir(p);
+      else if (/\.(html?|md|txt|xml|json|js|mjs|css|svg|sh|map|webmanifest)$/i.test(n)) servis.push(p);
+    }
+  };
+  parcourir(dist);
+  for (const p of servis) {
+    const m = fs.readFileSync(p, 'utf8').match(INTERNE);
+    if (m) erreurs.push(`${path.relative(dist, p)}: names an internal reference (${m[0]})`);
+  }
+}
+exiger(
+  'install-hangar.md',
+  (t) =>
+    [
+      "sport >= :18000 and sport <= :18019",
+      '--timeout 3600',
+      'docker compose -p hangar logs -f backend',
+      '### What `status` says',
+      'Health:` | `STARTING`',
+      '/etc/docker/certs.d',
+      'as they were when Docker started',
+      'standard output',
+      'from your instructions',
+      'HANGAR_INSTALL_CHART',
+      'crictl pull',
+      '/releases/versions.json',
+      'helm test hangar --namespace hangar --hide-notes',
+      'extraPortMappings',
+    ].every((x) => t.includes(x)),
+  'the guide lacks a point of the second trial (ports 18000-18019, --timeout 3600, logs -f, status states, Docker trust, token on standard output, answers from the instructions, chart address, crictl, versions file, helm test --hide-notes, Ingress port)',
+);
 // The guide names the version it was built for: the release's when a release is given (HANGAR_VERSION or the X.Y.Z folder
 // of HANGAR_PUBLICATION_DIR), so that a session that follows it installs a chart that exists.
 exiger(
