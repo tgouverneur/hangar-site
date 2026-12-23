@@ -46,7 +46,13 @@ if (publication && fs.existsSync(path.join(publication, 'install.sh'))) {
   copier(somme, path.join(pub, 'install.sh.sha256'));
 }
 
-const versions = [publication && path.join(publication, 'versions.json'), path.join(racine, 'releases/versions.json')]
+// The versions file sits in the release folder (publication/site.sh) or one level up, next to the folders of every version
+// (hangar-deploiement/outils/publication-locale.sh writes <output>/versions.json and <output>/<X.Y.Z>/).
+const versions = [
+  publication && path.join(publication, 'versions.json'),
+  publication && path.join(path.dirname(publication), 'versions.json'),
+  path.join(racine, 'releases/versions.json'),
+]
   .filter(Boolean)
   .find((p) => fs.existsSync(p));
 if (versions) {

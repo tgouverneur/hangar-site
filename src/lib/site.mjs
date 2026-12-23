@@ -9,8 +9,22 @@ export const DOCS = path.join(RACINE, 'docs');
 
 const chart = YAML.parse(fs.readFileSync(path.join(RACINE, 'vendor/deploiement/Chart.yaml'), 'utf8'));
 
-/** Hangar version the site describes: the chart's appVersion (chart version = Hangar version, RG-INSTALLATION-001). */
-export const VERSION = String(chart.appVersion ?? chart.version);
+/**
+ * Hangar version the site describes. A release build gives it (HANGAR_VERSION, set by hangar-deploiement
+ * publication/site.sh to the version it publishes; else the X.Y.Z name of HANGAR_PUBLICATION_DIR), so that the guides name
+ * the chart and images of that release (chart version = Hangar version, RG-INSTALLATION-001). Without a release, the
+ * chart's appVersion in this repository.
+ */
+function versionDeLaPublication() {
+  const donnee = (process.env.HANGAR_VERSION || '').trim();
+  if (donnee) {
+    if (!/^\d+\.\d+\.\d+$/.test(donnee)) throw new Error(`HANGAR_VERSION is not a version (X.Y.Z): ${donnee}`);
+    return donnee;
+  }
+  const dossier = process.env.HANGAR_PUBLICATION_DIR ? path.basename(path.resolve(process.env.HANGAR_PUBLICATION_DIR)) : '';
+  return /^\d+\.\d+\.\d+$/.test(dossier) ? dossier : null;
+}
+export const VERSION = versionDeLaPublication() ?? String(chart.appVersion ?? chart.version);
 /** Lowest Kubernetes version the chart accepts, as "1.29". */
 export const KUBE_VERSION = (String(chart.kubeVersion ?? '').match(/(\d+\.\d+)/) || [, '?'])[1];
 /** Address of the site. Domain to be decided (D-030, D-034): the local preview address until then. */

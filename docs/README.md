@@ -31,7 +31,7 @@ order: 10                            # place in its section, smallest first
 | `[Upgrade](../install/upgrade.md#vm)` | A link to another page: always the relative path of its `.md` file. |
 | `![Text that says what it shows](../animations/vm-update.svg)` | An animation, alone in its paragraph (see below). |
 | `![Text](../images/<page>/<anchor>.png)` | A screenshot (taken with Playwright by `npm run captures`, see the README of the repository). |
-| `{{VERSION}}`, `{{KUBE_VERSION}}`, `{{SITE_URL}}` | The Hangar version the documentation describes, the lowest Kubernetes version of the chart, the address of the site. Replaced when the site and the embedded documentation are built. |
+| `{{VERSION}}`, `{{KUBE_VERSION}}`, `{{SITE_URL}}` | The Hangar version the documentation describes (the release being published, `HANGAR_VERSION`; else the chart's `appVersion`), the lowest Kubernetes version of the chart, the address of the site. Replaced when the site and the embedded documentation are built. |
 | ```` ```sh ```` blocks | A command, with a Copy button. |
 | `<details><summary>…</summary> … </details>` | A part that opens on demand. |
 

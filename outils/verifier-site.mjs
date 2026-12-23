@@ -9,7 +9,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SITE_URL } from '../src/lib/site.mjs';
+import { SITE_URL, VERSION } from '../src/lib/site.mjs';
 
 const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.resolve(process.argv[2] || path.join(racine, 'dist'));
@@ -101,6 +101,17 @@ exiger(
     ['## What Hangar is', '## Rules you must follow', '## 1. Ask the person first', '## 2. Path A: install on a VM', '## 3. Path B: install on Kubernetes', '## 4. Hand over to the person', '## 5. Known problems', '## 6. Later: upgrade and uninstall'].every((s) => t.includes(s)),
   'a section is missing, or a value or a generated-block marker was left',
 );
+// The guide names the version it was built for: the release's when a release is given (HANGAR_VERSION or the X.Y.Z folder
+// of HANGAR_PUBLICATION_DIR), so that a session that follows it installs a chart that exists.
+exiger(
+  'install-hangar.md',
+  (t) => t.includes(`This guide describes Hangar ${VERSION}.`) && t.includes(`--version ${VERSION} `),
+  `the guide does not name Hangar ${VERSION} (version of this build) in its text and in its helm install command`,
+);
+if (process.env.HANGAR_VERSION) {
+  const attendue = process.env.HANGAR_VERSION.trim();
+  if (VERSION !== attendue) erreurs.push(`site built for ${VERSION}, HANGAR_VERSION asks for ${attendue}`);
+}
 exiger(
   'llms.txt',
   (t) => {
