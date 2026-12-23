@@ -1,7 +1,7 @@
 {
   "hangar-frontend": {
-    "commit": "ffd2d591ac",
-    "branche": "main",
+    "commit": "e1b328830b",
+    "branche": "HEAD",
     "modifie": false,
     "dossier": "design-system",
     "fichiers": [
@@ -64,25 +64,25 @@
     ]
   },
   "hangar-deploiement": {
-    "commit": "f818af693d",
+    "commit": "9d36d840de",
     "branche": "main",
     "modifie": false,
     "fichiers": [
       {
         "chemin": "chart/hangar/Chart.yaml",
-        "sha256": "5c334eec2918bb18c2d932cf6e8f48a6ea7c9429691d9c7bfb5918e6b9a7318e"
+        "sha256": "c0865f95705e9a94789eef7597623f09e7886e90c3754e7ae5b0586bfac9c885"
       },
       {
         "chemin": "chart/hangar/values.yaml",
-        "sha256": "7b99216cbe448c90d6335c8779000d05b640174d36fbe149364f69e9313ca6f6"
+        "sha256": "2b7aeb22819919eaa5b50ab57bf34b6fb8fc3d5e01720ca75d72b3ecf9dd4a63"
       },
       {
         "chemin": "chart/hangar/templates/NOTES.txt",
-        "sha256": "c1a3c59e61fcbcde93c4f44a6c637fe32c787fbf8b675342d6e8097255cafc67"
+        "sha256": "ef507e8309a116a96f6b5032c54a4178c07fa315bb10d4c9554eee7c95af5262"
       },
       {
         "chemin": "chart/hangar/templates/_helpers.tpl",
-        "sha256": "39a2e942d9f329fa8a50465a566d5178a781c6ffe274b898615a2809986e1548"
+        "sha256": "041f3fa48b46f844c68f4cf44353f93de3e9271d4e9d6dcf9559bf2cd6458c17"
       },
       {
         "chemin": "outils/mots-interdits.txt",
@@ -91,13 +91,13 @@
     ]
   },
   "hangar-deploiement (installer)": {
-    "commit": "f818af693d",
+    "commit": "9d36d840de",
     "branche": "main",
     "modifie": false,
     "fichiers": [
       {
         "chemin": "vm/install.sh",
-        "sha256": "64cd8d8b9710707cb83801033d896f936a2713138ceda5a83bae6806ec023c08"
+        "sha256": "52bd2e8c960953c4134d0d55fa9a21895ff1ab46278c704ab3c4279a13d1bb4d"
       }
     ]
   }

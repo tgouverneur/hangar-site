@@ -19,7 +19,7 @@ export const GET: APIRoute = async () => {
     '',
     '## Install',
     '',
-    `- [Complete installation guide for assistants](${SITE_URL}/install-hangar.md): everything needed to install Hangar on a VM or on Kubernetes, in one page`,
+    `- [Complete installation guide for assistants](${SITE_URL}/install-hangar.md): everything needed to install Hangar on a VM or on Kubernetes, in one page, with or without a person to answer (answers from a file or environment variables)`,
     '',
     '## Docs',
     '',

@@ -242,7 +242,7 @@ function existe(chemin) {
   return true;
 }
 // Options of the installer named by the rules (RG-INSTALLATION-013, -017, -023, -024, -028, -030).
-const ACTIONS = ['install', 'update', 'rollback', 'backup', 'status', 'uninstall'];
+const ACTIONS = ['install', 'update', 'rollback', 'backup', 'status', 'token', 'uninstall'];
 const sansBlocsGeneres = (t) => t.replace(BLOC, '');
 for (const f of fichiersMd) {
   // Lines continued with "\" are read as one (line numbers then point at the end of the command).

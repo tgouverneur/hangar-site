@@ -1,8 +1,9 @@
 # Installing Hangar: guide for assistants
 
 This guide describes Hangar {{VERSION}}. It is written for an assistant (Claude, for example) that has a shell on the
-machine or the cluster where Hangar must run, and that installs Hangar for a person. It holds everything needed: do not
-look for other pages. Address of this guide: {{SITE_URL}}/install-hangar.md
+machine or the cluster where Hangar must run, and that installs Hangar for a person, or for an automation that gave it
+the answers in advance. It holds everything needed: do not look for other pages. Address of this guide:
+{{SITE_URL}}/install-hangar.md
 
 ## What Hangar is
 
@@ -21,37 +22,160 @@ In both cases, the installation ends with a **setup token**. The person then fin
 
 ## Rules you must follow
 
-- Never print, log, store or send a password, a key or the setup token anywhere but to the person, once, at the end.
-  Do not put them in files, in commit messages, in command lines that are kept in the shell history (read them with
-  `read -rs`), or in your summary.
-- Never turn off TLS checks, never expose PostgreSQL on the network, never open other ports than those listed here.
+- Never print, log, store or send a password, a key or the setup token anywhere but to the person, once, at the end (or
+  to the token file named in the answers, see 1.2). Do not put them in files, in commit messages, in command lines that
+  are kept in the shell history (read them with `read -rs`, or from the files named in the answers), or in your summary.
+- Never turn off TLS checks (no `curl -k` except where this guide says so, no `--insecure`, no `insecure-registries`
+  for the Hangar images), never expose PostgreSQL on the network, never open other ports than those listed here.
+  A private certificate authority is made trusted instead (see "Private certificate authority").
 - Never delete data: no `--purge`, no `kubectl delete` of Secrets, volumes or namespaces, no `dropdb`, unless the person
   asks for it in those words.
 - Do not finish the setup in the browser for the person, and do not guess the answers of the setup assistant.
 - Ask before acting when an answer below is missing. Stop and explain when a check fails; do not work around it.
 
-## 1. Ask the person first
+## 1. Get the answers
+
+### 1.1 From the person
 
 1. Kubernetes or a VM? If they do not know: a VM for one machine, Kubernetes if they already run a cluster.
 2. The host name clients will use (for example `hangar.example.org`), already in DNS or about to be.
-3. Where the release files are: the address of the versions file (`versions.json`) and, if the images are elsewhere than
-   the registry the versions file names, the image registry. No public address is configured yet.
-4. VM only: is this the machine to install on, and may the installer install Docker if it is missing?
-5. Kubernetes only: the namespace (default `hangar`); the PostgreSQL host, database, user, and the password (the person
-   types it); S3 endpoint, region, bucket and keys, or the name of a `ReadWriteMany` volume claim or storage class; the
-   Ingress class; the certificate (a TLS Secret, or a cert-manager issuer); whether docker repositories are needed.
+3. Where the release files are: the address of the versions file (`versions.json`). It names the images and the chart.
+   Ask for an image registry only if the one in the versions file cannot be reached from the target (see "Release
+   files and registry" below). No public address is configured yet.
+4. Whether the registry or the site use a private certificate authority: if so, its certificate file (PEM).
+5. VM only: is this the machine to install on, and may the installer install Docker if it is missing?
+6. Kubernetes only: the namespace (default `hangar`); the PostgreSQL host, port, database, user, and the password (the
+   person types it); S3 endpoint, region, bucket and keys, or the name of a `ReadWriteMany` volume claim or storage
+   class; the Ingress class; the certificate (a TLS Secret that exists, the certificate and key files to create it
+   from, or a cert-manager issuer); whether docker repositories are needed.
 
-## 2. Path A: install on a VM
+### 1.2 Without a person (answers given in advance)
+
+When you run without a person to ask (a script, a pipeline, a task with no one watching), take every answer from the
+answers file named in your instructions, or from environment variables with the same names. Never guess a missing
+answer: stop and report which names are missing. Secrets are never given as values: each one is the path of a file that
+holds it (read it with `"$(cat "$FILE")"` inside the command that needs it; never print it).
+
+| Name | Meaning | Needed |
+|---|---|---|
+| `HANGAR_INSTALL_TARGET` | `vm` or `kubernetes` | always |
+| `HANGAR_INSTALL_HOSTNAME` | host name clients use | always |
+| `HANGAR_INSTALL_VERSIONS_URL` | address of `versions.json` | always |
+| `HANGAR_INSTALL_REGISTRY` | image registry, `<host[:port]>/<path>` (see below) | only to replace the one in the versions file |
+| `HANGAR_INSTALL_CA_FILE` | private certificate authority of the registry and the site (PEM file) | if they use one |
+| `HANGAR_INSTALL_TOKEN_FILE` | file where you write the setup token (mode 0600), instead of showing it | without a person |
+| `HANGAR_INSTALL_ALLOW_DOCKER` | `yes`: the installer may install Docker | VM |
+| `HANGAR_INSTALL_TIMEOUT` | seconds to wait for Hangar to be healthy (default 1800) | VM, optional |
+| `HANGAR_INSTALL_NAMESPACE` | namespace (default `hangar`) | Kubernetes |
+| `HANGAR_INSTALL_DB_HOST`, `_DB_PORT`, `_DB_NAME`, `_DB_USER` | PostgreSQL (port 5432, database and user `hangar` by default) | Kubernetes |
+| `HANGAR_INSTALL_DB_PASSWORD_FILE` | file holding the database password | Kubernetes |
+| `HANGAR_INSTALL_STORAGE` | `s3` (default) or `file` | Kubernetes |
+| `HANGAR_INSTALL_S3_ENDPOINT`, `_S3_REGION`, `_S3_BUCKET` | S3 service | Kubernetes, `s3` |
+| `HANGAR_INSTALL_S3_ACCESS_KEY_FILE`, `_S3_SECRET_KEY_FILE` | files holding the S3 keys | Kubernetes, `s3` |
+| `HANGAR_INSTALL_FILE_CLAIM` or `_FILE_STORAGE_CLASS` | shared volume | Kubernetes, `file` |
+| `HANGAR_INSTALL_INGRESS_CLASS` | Ingress class | Kubernetes |
+| `HANGAR_INSTALL_TLS_SECRET`, or `_TLS_CERT_FILE` and `_TLS_KEY_FILE`, or `_CLUSTER_ISSUER` | certificate of the host | Kubernetes |
+| `HANGAR_INSTALL_DOCKER` | `yes`: publish the docker repository ports | Kubernetes, optional |
+
+The answers file has one `NAME=value` per line. Read it without running it:
+
+```sh
+while IFS='=' read -r name value; do
+  case "$name" in HANGAR_INSTALL_[A-Z_]*) export "$name=$value" ;; esac
+done < answers.env
+```
+
+At the end, without a person: write the token to `HANGAR_INSTALL_TOKEN_FILE` (`umask 077` first) and report the address
+and that file's path. If no token file is given, report the command that shows the token (`sudo /opt/hangar/bin/install.sh
+token` on a VM, the `kubectl logs` command of step 3.5 on Kubernetes), never the token itself.
+
+## 2. Release files and registry
+
+The versions file lists each release with the address of its images and of its chart. Read them before installing:
+
+```sh
+curl -fsS "$VERSIONS_URL" -o versions.json
+python3 -c 'import json; d = json.load(open("versions.json")); r = next(x for x in d["releases"] if x["version"] == d["latest"])
+print("version:", r["version"]); print("backend image:", r["images"]["backend"]["reference"])
+print("chart:", r.get("chart", {}).get("reference"), r.get("chart", {}).get("version"))'
+```
+
+Two addresses, never mixed up:
+
+- **The image registry**: what comes before the image name. For a backend image `registry.example.org/hangar/hangar-backend:{{VERSION}}`,
+  the image registry is `registry.example.org/hangar`. This is the value of `--registry` (VM installer) and of
+  `image.registry` (Helm chart): the same value, always `<host[:port]>/<path>`, without `https://` and without the image
+  name. The VM pulls `<registry>/hangar-backend`, `<registry>/hangar-frontend`, `<registry>/postgres` and
+  `<registry>/proxy`; the chart pulls the first two.
+- **The chart**: `chart.reference` of the versions file, for example `oci://registry.example.org/charts/hangar`, used as is
+  by `helm install`, with `--version` = the Hangar version.
+
+**Check that the target reaches the registry** (host and port of the image registry), from the VM or from a cluster
+node:
+
+```sh
+curl -sS -o /dev/null -w '%{http_code}\n' https://registry.example.org/v2/    # 200 or 401: reachable
+```
+
+If it does not answer, or answers with a certificate error: the registry is not reachable from the target (an address
+that only works on the machine that published, a firewall, a private certificate authority). Do not try other
+addresses at random. Ask the person (or report, without a person) for a registry the target can reach, holding the same
+images (a mirror: the images are pulled by their sha256 digest, so a copy made with `docker pull`, `docker tag` and
+`docker push`, or with `skopeo copy`, keeps them valid). Then give it with `--registry` / `image.registry`.
+
+### Private certificate authority
+
+When the site, the registry or the Ingress use a certificate signed by a private authority, make the authority trusted
+(file `ca.pem`), never turn checks off:
+
+- **VM**: system trust (for `curl` and the installer) and Docker trust (for the images), then no restart is needed:
+
+  ```sh
+  sudo cp ca.pem /usr/local/share/ca-certificates/hangar-ca.crt && sudo update-ca-certificates
+  sudo mkdir -p /etc/docker/certs.d/registry.example.org:5000
+  sudo cp ca.pem /etc/docker/certs.d/registry.example.org:5000/ca.crt
+  ```
+
+  The folder name is the registry host and port exactly as in the image address (no port if it has none).
+- **Helm** (the chart is in an OCI registry): add `--ca-file ca.pem` to `helm install`, `helm upgrade` and `helm pull`.
+- **Cluster nodes** (the images): each node's container runtime must trust the authority. With containerd, on each node
+  (the containerd setting `config_path` must be `/etc/containerd/certs.d`):
+
+  ```sh
+  mkdir -p /etc/containerd/certs.d/registry.example.org:5000
+  cp ca.pem /etc/containerd/certs.d/registry.example.org:5000/ca.crt
+  cat > /etc/containerd/certs.d/registry.example.org:5000/hosts.toml <<'EOF'
+  server = "https://registry.example.org:5000"
+  [host."https://registry.example.org:5000"]
+    ca = "/etc/containerd/certs.d/registry.example.org:5000/ca.crt"
+  EOF
+  ```
+
+  On kind, create the cluster with this in its configuration, then copy the two files into every node
+  (`kind get nodes --name <cluster>`, `docker exec <node> mkdir -p …`, `docker cp`):
+
+  ```yaml
+  containerdConfigPatches:
+    - |-
+      [plugins."io.containerd.grpc.v1.cri".registry]
+        config_path = "/etc/containerd/certs.d"
+  ```
+
+  On a managed cluster, use the provider's way to add a registry authority to the nodes; ask the person.
+
+## 3. Path A: install on a VM
 
 ### Prerequisites
 
 - Debian 12 or 13, or Ubuntu 22.04 or 24.04 LTS, `amd64` or `arm64`, with systemd. Check with `cat /etc/os-release`.
 - 2 CPUs and 4 GB of memory recommended (refused below 2 GB); 20 GB free under the data folder (`/var/lib/hangar`).
-  Check with `nproc`, `free -m`, `df -h /var/lib`.
+  Check with `nproc`, `free -m`, `df -h /var/lib`. On a small or slow machine the first start takes longer (up to 20
+  minutes has been seen on an emulated machine): this is why the installer waits up to 1800 s by default.
 - Ports 80, 443 and 18000 to 18019 free: `sudo ss -ltnp '( sport = :80 or sport = :443 )'`.
 - Root access through `sudo`.
 - Docker 24 or later with the Compose plugin is kept; if Docker is missing, the installer installs it from Docker's
   package repository. An older Docker stops the installer: ask the person before updating it.
+- The image registry is reachable from this machine (section 2).
 
 ### Commands
 
@@ -64,8 +188,9 @@ sha256sum -c install.sh.sha256
 sudo bash install.sh install --hostname hangar.example.org --versions-url {{SITE_URL}}/releases/versions.json --yes
 ```
 
-Replace `hangar.example.org` with the host name of step 1. Add `--registry <host/path>` only if the person gave a
-registry. `--yes` avoids questions; drop it if the person wants to answer them.
+Replace `hangar.example.org` with the host name of step 1. Add `--registry <host[:port]>/<path>` only when the images
+must come from another registry than the one in the versions file (section 2), and `--timeout <seconds>` to wait longer
+than 1800 s. `--yes` avoids questions; drop it if the person wants to answer them.
 
 All options:
 
@@ -80,7 +205,8 @@ Actions:
   update      Update Hangar: backup, update, health check, automatic rollback on failure
   rollback    Go back to the previous version and the backup taken before the last update
   backup      Back up the database and the configuration now
-  status      Show the installed version, the services and the health check
+  status      Show the installed version, the services, the health check and the setup state
+  token       Show the setup token again, as long as the setup is not finished
   uninstall   Remove Hangar (data and configuration are kept unless --purge)
   help        Show this help
 
@@ -92,9 +218,13 @@ Options:
   --data-dir <dir>          Data folder (default: /var/lib/hangar)
   --version <X.Y.Z>         Version to install (default: latest stable version)
   --to <X.Y.Z>              update: version to update to (default: latest stable version)
-  --registry <host[/path]>  Registry to pull the images from (default: the one in the versions file)
+  --registry <host[:port]/path>
+                            Where the images are: <registry>/hangar-backend, <registry>/hangar-frontend,
+                            <registry>/postgres and <registry>/proxy (default: as in the versions file).
+                            Same value as image.registry of the Helm chart, e.g. registry.example.org/hangar
   --versions-url <url>      Address of the versions file
   --proxy <url>             Outgoing HTTP proxy for the installer and for Hangar
+  --timeout <seconds>       How long to wait for Hangar to be healthy (default: 1800; kept for updates)
   --purge                   uninstall: also delete data, configuration and backups
   --force                   install: try on a system that is not supported
   --yes                     Do not ask anything
@@ -114,27 +244,59 @@ Check: sudo /opt/hangar/bin/install.sh status
 Done.
 ```
 
-Exit codes: 0 done; 1 refused or failed without changing anything; 2 wrong usage; 3 update failed and the previous
-version was restored; 4 rollback failed and Hangar is stopped.
+Exit codes: 0 done; 1 refused or failed (the message says exactly what was left on the machine: nothing, or only
+Docker); 2 wrong usage; 3 update failed and the previous version was restored; 4 rollback failed and Hangar is stopped;
+5 Hangar is installed but was not healthy within the time limit: it keeps starting (next section).
+
+Everything the installer does is written in `/var/log/hangar/installer.log` (never a password or the token). Read it
+first when something fails; every failure message ends with `Installer log: /var/log/hangar/installer.log`.
+
+### When the time limit is reached (exit code 5)
+
+```text
+Hangar <version> is installed but was not healthy after 1800 s; it keeps starting in the background.
+```
+
+This is not a failure: do not uninstall and do not run `install` again. Wait, then check every minute or two:
+
+```sh
+sudo /opt/hangar/bin/install.sh status
+```
+
+When it says `Health: OK` (exit code 0), get the token and the address:
+
+```sh
+sudo /opt/hangar/bin/install.sh token
+```
+
+If it stays `NOT OK` for more than 30 minutes, read `sudo docker compose -p hangar logs backend` and
+`/var/log/hangar/installer.log`, and report.
 
 ### Checks
 
 ```sh
 sudo /opt/hangar/bin/install.sh status
-curl -sk -o /dev/null -w '%{http_code}\n' https://hangar.example.org/
+curl -sk -o /dev/null -w '%{http_code}\n' https://hangar.example.org/api/v1/setup
 ```
 
-`status` must end with `Health: OK` (exit code 0); the address must answer `200` (`-k` only for this check: the temporary
-certificate is self-signed until the person uploads theirs in the setup). Until the setup is finished, Hangar
-only serves the setup assistant: that is expected.
+`status` must say `Health: OK` (exit code 0) and, until the setup is done, `Setup: not finished`. The address must
+answer `200` (`-k` only for this check: the temporary certificate is self-signed until the person uploads theirs in
+the setup; use `--resolve hangar.example.org:443:127.0.0.1` on the machine itself if the name is not in DNS yet).
+Until the setup is finished, Hangar only serves the setup assistant: that is expected. `GET /api/v1/setup` then answers
+`"required": true` and `"deploymentMode": null`: the deployment mode (`vm`) is only shown once the setup token is
+entered; it is not a fault.
 
-If the token was not shown or is lost, as long as the setup is not finished:
+**Setup token shown again** (lost, or not shown because the installer stopped at the time limit), as long as the setup
+is not finished:
 
 ```sh
-cd /opt/hangar/current && sudo docker compose -p hangar logs backend | grep -i 'setup token'
+sudo /opt/hangar/bin/install.sh token
 ```
 
-## 3. Path B: install on Kubernetes
+It reads the token in the server log and shows it on the terminal only. After the setup, it answers that there is no
+token any more.
+
+## 4. Path B: install on Kubernetes
 
 ### Prerequisites
 
@@ -142,13 +304,16 @@ cd /opt/hangar/current && sudo docker compose -p hangar logs backend | grep -i '
 - An Ingress controller (`kubectl get ingressclass`) and a certificate for the host name (TLS Secret or cert-manager).
 - PostgreSQL 17 or later with an empty database and its owner. The chart creates neither.
 - An S3 bucket and its keys, or a `ReadWriteMany` volume. `ReadWriteOnce` is refused with more than one server replica.
-- The chart `oci://<registry>/charts/hangar` version {{VERSION}} (or a `hangar-{{VERSION}}.tgz` file), and the registry of
-  the `hangar-backend` and `hangar-frontend` images.
+  S3: any S3-compatible service. Requests use path-style addresses (`<endpoint>/<bucket>/<key>`), which MinIO accepts;
+  the endpoint may be `https://…`, or `http://…` for a service inside the cluster (MinIO, for example; the keys and
+  files then travel unencrypted inside the cluster). Leave the endpoint empty for AWS S3.
+- The chart and the image registry of section 2; the nodes reach the registry and trust its certificate.
 - Each server replica asks for 1 CPU and 2 GiB of memory (limit 3 GiB); two servers and two screens by default.
 
 ### Secrets
 
-The person types each secret; nothing is written in the values file:
+The person types each secret (with a person), or each one is read from the files named in the answers (without one);
+nothing is written in the values file:
 
 ```sh
 kubectl create namespace hangar
@@ -161,12 +326,22 @@ kubectl -n hangar create secret generic hangar-s3 \
 unset DB_PASSWORD S3_ACCESS S3_SECRET
 ```
 
+Without a person: `kubectl -n hangar create secret generic hangar-db --from-file=password="$HANGAR_INSTALL_DB_PASSWORD_FILE"`,
+and `--from-file=accessKey=…` `--from-file=secretKey=…` for S3 (the files must not end with a newline).
+
+The certificate of the host, when there is no cert-manager: create a TLS Secret from the certificate chain and its
+private key (PEM files):
+
+```sh
+kubectl -n hangar create secret tls hangar-tls --cert=fullchain.pem --key=privkey.pem
+```
+
 The chart creates the Secret `hangar-keys` (encryption keys of the secrets Hangar stores) once, and keeps it on upgrade and
 uninstall. Tell the person to keep a copy of it in a safe place.
 
 ### Values
 
-A minimal `values.yaml` (S3 storage, ingress-nginx, cert-manager):
+A minimal `values.yaml` with a TLS Secret you created (no cert-manager), S3 storage and ingress-nginx:
 
 ```yaml
 image:
@@ -185,7 +360,6 @@ ingress:
   className: nginx
   host: hangar.example.org
   annotations:
-    cert-manager.io/cluster-issuer: my-issuer
     nginx.ingress.kubernetes.io/proxy-body-size: "0"
     nginx.ingress.kubernetes.io/proxy-read-timeout: "600"
     nginx.ingress.kubernetes.io/proxy-send-timeout: "600"
@@ -194,21 +368,25 @@ ingress:
     secretName: hangar-tls
 ```
 
-For a shared volume instead of S3: `storage.type: file` and `storage.file.existingClaim` (or `storage.file.storageClass`
-and `storage.file.size`). For docker repositories: `docker.enabled: true`, `docker.portRange`, and `docker.tls.secretName`
-for HTTPS on those ports.
+With cert-manager instead: add the annotation `cert-manager.io/cluster-issuer: <issuer>` under `ingress.annotations`
+and keep `ingress.tls.secretName: hangar-tls`: cert-manager creates that Secret. With MinIO inside the cluster:
+`storage.s3.endpoint: http://minio.<namespace>.svc.cluster.local:9000`. For a shared volume instead of S3:
+`storage.type: file` and `storage.file.existingClaim` (or `storage.file.storageClass` and `storage.file.size`). For
+docker repositories: `docker.enabled: true`, `docker.portRange`, and `docker.tls.secretName` for HTTPS on those ports.
 
 The complete values file of the chart, with every value and its comment:
 
 <!-- generated:chart-values -->
 ```yaml
-# Hangar on Kubernetes (X-012, D-030). Every value is described in values.schema.json and on the Kubernetes installation
-# guide of the Hangar site. Hangar brings no database, no object storage and no ingress controller: you provide them.
-# Secrets are never written here: each one is read from a Kubernetes Secret that you create (RG-INSTALLATION-008).
+# Hangar on Kubernetes. Every value is described below (types: values.schema.json). Hangar brings no database, no object
+# storage and no ingress controller: you provide them. Secrets are never written here: each one is read from a
+# Kubernetes Secret that you create.
 
 image:
-  # Registry that holds the hangar-backend and hangar-frontend images. Required: no public registry is configured yet
-  # (D-034). Example: registry.example.org/hangar
+  # Where the images are, without the image name: the images are <registry>/hangar-backend:<version> and
+  # <registry>/hangar-frontend:<version>. Required (no public registry yet). Example: registry.example.org/hangar
+  # This is not the address of the chart (oci://<host>/charts/hangar): both are given in the versions file.
+  # A registry with a private certificate authority: the nodes' container runtime must trust it.
   registry: ""
   backend:
     repository: hangar-backend
@@ -221,7 +399,7 @@ image:
   # Names of existing image pull Secrets.
   pullSecrets: []
 
-# PostgreSQL 17 or later, provided by you (X-004, RG-INSTALLATION-003). The chart creates neither the database nor the user.
+# PostgreSQL 17 or later, provided by you. The chart creates neither the database nor the user.
 database:
   host: ""
   port: 5432
@@ -230,12 +408,14 @@ database:
   # Secret holding the password under the key "password". Required. A password written here is refused.
   existingSecret: ""
 
-# Where component files are stored (X-007, RG-INSTALLATION-004). The setup assistant offers this choice as is.
+# Where component files are stored. The setup assistant offers this choice as is.
 storage:
   # s3 (default) or file
   type: s3
   s3:
-    # Leave empty for AWS S3; for another S3 service, its address (https://s3.example.org).
+    # Leave empty for AWS S3; for another S3 service, its address: https://s3.example.org, or http:// for a service
+    # inside the cluster (MinIO for example; the keys then travel unencrypted). Requests use path-style addressing
+    # (<endpoint>/<bucket>/<key>), which MinIO and most S3-compatible services accept.
     endpoint: ""
     region: us-east-1
     bucket: hangar
@@ -250,7 +430,7 @@ storage:
     accessMode: ReadWriteMany
 
 backend:
-  # Two replicas or more: Hangar runs as a cluster (X-002).
+  # Two replicas or more: Hangar runs as a cluster.
   replicas: 2
   resources:
     requests:
@@ -258,7 +438,7 @@ backend:
       memory: 2Gi
     limits:
       memory: 3Gi
-  # Java memory (RG-SOCLE-042): heap and direct memory together stay below the memory limit.
+  # Java memory: heap and direct memory together stay below the memory limit.
   java:
     minMemory: 512m
     maxMemory: 2g
@@ -295,8 +475,8 @@ frontend:
   tolerations: []
   podAnnotations: {}
 
-# HTTPS is handled in front of Hangar, by the Ingress and its certificate (cert-manager for example), never by Hangar
-# (D-031, RG-INSTALLATION-006).
+# HTTPS is handled in front of Hangar, by the Ingress and its certificate (cert-manager, or a TLS Secret you create),
+# never by Hangar.
 ingress:
   enabled: true
   className: ""
@@ -310,13 +490,15 @@ ingress:
   # With cert-manager: cert-manager.io/cluster-issuer: <issuer>
   annotations: {}
   tls:
-    # Secret holding the certificate of the host (created by you or by cert-manager). Empty: no TLS on the Ingress.
+    # Secret of type kubernetes.io/tls holding the certificate of the host: created by cert-manager, or by you with
+    #   kubectl -n <namespace> create secret tls hangar-tls --cert=<certificate chain file> --key=<private key file>
+    # Empty: no TLS on the Ingress.
     secretName: ""
   # Set to true when HTTPS is terminated before the Ingress (a load balancer in front of it) and tls.secretName is empty:
   # the session cookie is then marked Secure.
   httpsUpstream: false
 
-# Ports of the docker repositories (RG-INSTALLATION-007, Q-INSTALLATION-001). Each docker repository answers on its own
+# Ports of the docker repositories. Each docker repository answers on its own
 # port, which an Ingress cannot route: when enabled, a Service publishes the port range and a relay in the screens' pods
 # forwards it to the servers, with TLS when a certificate is given.
 docker:
@@ -342,12 +524,12 @@ docker:
 
 secrets:
   keys:
-    # Secret holding "keys.json", the keys that encrypt the secrets Hangar stores (RG-SECURITE-122). Empty: the chart
-    # creates "<release>-keys" once, with a random 256-bit key, keeps it on upgrade and on uninstall
-    # (RG-INSTALLATION-008, Q-INSTALLATION-002). Keep a copy of it in a safe place.
+    # Secret holding "keys.json", the keys that encrypt the secrets Hangar stores. Empty: the chart creates
+    # "<release>-keys" once, with a random 256-bit key, and keeps it on upgrade and on uninstall. Keep a copy of it in a
+    # safe place.
     existingSecret: ""
 
-# Address of the public versions file read by Hangar to warn the administrator of a new version (X-017, D-035).
+# Address of the public versions file read by Hangar to warn the administrator of a new version.
 # Empty: Hangar's own default. Can be changed or turned off in the setup assistant.
 versionsUrl: ""
 
@@ -371,20 +553,42 @@ tests:
 
 ### Commands
 
+Use the chart address and version of section 2 (`chart.reference`, here `oci://registry.example.org/charts/hangar`); add
+`--ca-file ca.pem` if the registry uses a private certificate authority:
+
 ```sh
 helm install hangar oci://registry.example.org/charts/hangar --version {{VERSION}} --namespace hangar -f values.yaml
-kubectl -n hangar rollout status deployment/hangar-backend
+kubectl -n hangar rollout status deployment/hangar-backend --timeout=30m
 kubectl -n hangar rollout status deployment/hangar-frontend
 helm test hangar --namespace hangar
 ```
 
-`helm test` must end with `Phase: Succeeded`. Then read the setup token (to give to the person, not to keep):
+`helm test` must end with `Phase: Succeeded`.
+
+### Check through the Ingress
+
+```sh
+curl -s -o /dev/null -w '%{http_code}\n' https://hangar.example.org/api/v1/setup
+```
+
+It must answer `200`. Add `--cacert ca.pem` when the certificate comes from a private authority, and
+`--resolve hangar.example.org:443:<address of the Ingress>` when the name is not in DNS yet (`kubectl get ingress -n
+hangar` shows the address). `000` or a certificate error: the Ingress, its certificate or the DNS name is not ready;
+never switch to plain HTTP to get around it.
+
+### Read the setup token
+
+Read the setup token (to give to the person, not to keep):
 
 <!-- generated:token-command -->
 ```sh
 kubectl logs -n hangar -l app.kubernetes.io/instance=hangar,app.kubernetes.io/component=backend --tail=-1 | grep -i "setup token"
 ```
 <!-- /generated:token-command -->
+
+There is one line per server (two by default): it is **the same token** on every line; take any one. Each line reads
+`Hangar is not set up yet. Open https://hangar.example.org/ in a browser and enter the setup token: <token>`, with the
+public address of `ingress.host`.
 
 If the chart refuses the values, nothing is created, and the message names the value to set:
 
@@ -401,9 +605,9 @@ If the chart refuses the values, nothing is created, and the message names the v
 - `Set ingress.host: the public host name of Hangar, for example hangar.example.org.`
 <!-- /generated:chart-errors -->
 
-## 4. Hand over to the person
+## 5. Hand over to the person
 
-Give the person, once: the address (`https://<host>/`) and the setup token. Tell them:
+Give the person, once: the address (`https://<host>/`) and the setup token (without a person: section 1.2). Tell them:
 
 - to open the address in a browser (on a VM, the temporary self-signed certificate makes the browser warn the first time);
 - that the setup assistant asks for the token, then the public address, the certificate (VM only), the encryption key, the
@@ -412,7 +616,7 @@ Give the person, once: the address (`https://<host>/`) and the setup token. Tell
 - that there is no default account or password: the assistant creates the administrator;
 - to keep a copy of the encryption keys (`/etc/hangar/keys.json` on a VM, the Secret `hangar-keys` on Kubernetes).
 
-## 5. Known problems
+## 6. Known problems
 
 | Symptom | Remedy |
 |---|---|
@@ -422,7 +626,12 @@ Give the person, once: the address (`https://<host>/`) and the setup token. Tell
 | `Hangar is already installed (version …).` | Use `update`, or ask before `uninstall`. |
 | `Docker … is too old (24 or later needed).` | Ask the person before updating Docker. |
 | `No address for the versions file: use --versions-url <url>.` | Ask the person for the address of the versions file. |
-| `Hangar did not become healthy in 300 s.` | Read `cd /opt/hangar/current && sudo docker compose -p hangar logs backend` and report; Hangar is left in place. |
+| `Cannot read the versions file at …` | Check the address; with a private authority, make it trusted (section 2). |
+| `Cannot download the image <reference> of Hangar …: <Docker's answer>.` | The reference shown is what was pulled. Unknown host, timeout, connection refused: the registry is not reachable from this machine; certificate error: trust its authority (section 2); not found: wrong `--registry` (it is `<host[:port]>/<path>`, the part before `hangar-backend`). Then run `install` again. |
+| `Docker … was installed and is kept; Hangar was not installed.` | Only Docker was added. Fix the cause shown above it, then run `install` again. |
+| `Hangar … is installed but was not healthy after … s` (exit code 5) | Not a failure: wait, `sudo /opt/hangar/bin/install.sh status` until `Health: OK`, then `sudo /opt/hangar/bin/install.sh token`. |
+| `Hangar … did not become healthy in … s` (update, exit code 3) | The previous version was restored. Read `sudo docker compose -p hangar logs backend`; on a slow machine, run `update` again with `--timeout 3600`. |
+| Kubernetes pods in `ImagePullBackOff` | `kubectl -n hangar describe pod <pod>` names the image: check `image.registry` (the part before `hangar-backend`) and that the nodes reach and trust the registry (section 2). |
 | Servers not ready on Kubernetes, log says the database is too old | PostgreSQL 17 or later is needed. |
 | Uploads fail with 413 | Ingress annotation `nginx.ingress.kubernetes.io/proxy-body-size: "0"` (ingress-nginx). |
 | `docker push`: HTTP response to HTTPS client | Set `docker.tls.secretName` (Kubernetes); on a VM the proxy serves the docker ports in HTTPS. |
@@ -436,6 +645,8 @@ Every refusal of the installer:
 - `Confirmation needed: run again with --yes. Nothing was changed.`
 - `Not confirmed. Nothing was changed.`
 - `--docker-ports: use <first>-<last>, for example 18000-18019.`
+- `--timeout: use a number of seconds between 60 and 86400.`
+- `--registry: use <host[:port]>/<path>, for example registry.example.org/hangar (no https://).`
 - `--hostname: not a valid host name: <…>`
 - `--http-port, --https-port: use a port number.`
 - `--docker-ports: use a range of 1 to 100 ports, for example 18000-18019.`
@@ -456,10 +667,8 @@ Every refusal of the installer:
 - `The Docker Compose plugin (v2) is missing. Install it, then run the installer again.`
 - `Docker is missing. Install Docker 24 or later with the Compose plugin, then run the installer again.`
 - `Docker was installed but 'docker compose' does not work.`
-- `The images of Hangar <…> could not be downloaded or do not match the versions file. Nothing was installed.`
 - `The installer of Hangar <…> could not be downloaded or its checksum is wrong.`
-- `Hangar could not be started. See: <…>`
-- `Hangar did not become healthy in <…> s. See the server log: sudo docker compose -p <…> logs backend`
+- `Hangar is installed but could not be started. See the server log: sudo docker compose -p <…> logs backend`
 - `No update request.`
 - `Refused update request: <…>.`
 - `Hangar is not installed. Use 'install'.`
@@ -467,15 +676,17 @@ Every refusal of the installer:
 - `Hangar is not installed.`
 - `Nothing to roll back to.`
 - `Backup failed: <…>.`
+- `The setup is already finished: there is no setup token any more. Sign in with the administrator account.`
+- `No setup token in the server log yet: Hangar is still starting. Check with: sudo <…>/bin/install.sh status`
 <!-- /generated:installer-errors -->
 
-## 6. Later: upgrade and uninstall
+## 7. Later: upgrade and uninstall
 
 VM: `sudo /opt/hangar/bin/install.sh update` (latest stable version) or `update --to X.Y.Z`. It backs up the database and
-the configuration, updates, and rolls back by itself if the new version is not healthy within 300 s (exit code 3).
-`sudo /opt/hangar/bin/install.sh rollback` goes back to the version before the last update, and loses what changed since.
-`sudo /opt/hangar/bin/install.sh backup` backs up at any time. `sudo /opt/hangar/bin/install.sh uninstall` removes Hangar
-and keeps data, configuration and backups.
+the configuration, updates, and rolls back by itself if the new version is not healthy within the time limit (1800 s,
+or the `--timeout` given at installation; exit code 3). `sudo /opt/hangar/bin/install.sh rollback` goes back to the
+version before the last update, and loses what changed since. `sudo /opt/hangar/bin/install.sh backup` backs up at any
+time. `sudo /opt/hangar/bin/install.sh uninstall` removes Hangar and keeps data, configuration and backups.
 
 Kubernetes: back up the database (`pg_dump --format=custom`) before
 `helm upgrade hangar oci://registry.example.org/charts/hangar --version <new> --namespace hangar -f values.yaml`. Going

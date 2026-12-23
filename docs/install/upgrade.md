@@ -35,7 +35,7 @@ The update runs these steps. Hangar keeps running until the new version is downl
    in `/var/backups/hangar/<date>-<version>/`. If the backup fails, it starts the running version again and changes
    nothing else (`Backup failed: <reason>. Nothing was changed.`).
 5. It starts the new version, which migrates the database.
-6. It waits for the health check, 300 seconds at most.
+6. It waits for the health check: 1800 seconds at most, or the `--timeout` given at installation.
 
 **Expected result:** `Hangar updated from <a> to <b>.` and code 0. The three most recent backups are kept, older ones are
 deleted.

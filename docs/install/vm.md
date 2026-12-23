@@ -21,7 +21,10 @@ address of Hangar and the setup token. The same script updates, backs up, rolls 
 - A host name that clients use to reach the machine, for example `hangar.example.org`, already in your DNS.
 - Root access (`sudo`), and access to the versions file and to the image registry. No public address is configured yet:
   give the versions file with `--versions-url`; the registry is the one the versions file names, unless you give another
-  one with `--registry`.
+  one with `--registry <host[:port]>/<path>`: the part of the image address before `hangar-backend` (for
+  `registry.example.org/hangar/hangar-backend`, it is `registry.example.org/hangar`), the same value as `image.registry`
+  of the Helm chart. If the registry uses a private certificate authority, copy it to
+  `/etc/docker/certs.d/<host[:port]>/ca.crt` (and to the system's trusted authorities for the site).
 
 Docker 24 or later with the Compose plugin is kept if it is there; otherwise the installer installs it from Docker's package
 repository. An older Docker is never updated for you: the installer stops and asks you to update it.
@@ -61,6 +64,11 @@ Done.
 ```
 
 The token is shown on your terminal only: it is written in no file and in no log of the installer. Keep it to yourself.
+`sudo /opt/hangar/bin/install.sh token` shows it again as long as the setup is not finished.
+
+The installer waits up to 1800 seconds for Hangar to be healthy (`--timeout` changes it). On a slow machine the first start
+can take longer: the installer then ends with code 5 and says that Hangar keeps starting. Wait, run
+`sudo /opt/hangar/bin/install.sh status` until it says `Health: OK`, then `sudo /opt/hangar/bin/install.sh token`.
 
 ### Options {#options}
 
@@ -75,7 +83,8 @@ Actions:
   update      Update Hangar: backup, update, health check, automatic rollback on failure
   rollback    Go back to the previous version and the backup taken before the last update
   backup      Back up the database and the configuration now
-  status      Show the installed version, the services and the health check
+  status      Show the installed version, the services, the health check and the setup state
+  token       Show the setup token again, as long as the setup is not finished
   uninstall   Remove Hangar (data and configuration are kept unless --purge)
   help        Show this help
 
@@ -87,9 +96,13 @@ Options:
   --data-dir <dir>          Data folder (default: /var/lib/hangar)
   --version <X.Y.Z>         Version to install (default: latest stable version)
   --to <X.Y.Z>              update: version to update to (default: latest stable version)
-  --registry <host[/path]>  Registry to pull the images from (default: the one in the versions file)
+  --registry <host[:port]/path>
+                            Where the images are: <registry>/hangar-backend, <registry>/hangar-frontend,
+                            <registry>/postgres and <registry>/proxy (default: as in the versions file).
+                            Same value as image.registry of the Helm chart, e.g. registry.example.org/hangar
   --versions-url <url>      Address of the versions file
   --proxy <url>             Outgoing HTTP proxy for the installer and for Hangar
+  --timeout <seconds>       How long to wait for Hangar to be healthy (default: 1800; kept for updates)
   --purge                   uninstall: also delete data, configuration and backups
   --force                   install: try on a system that is not supported
   --yes                     Do not ask anything
