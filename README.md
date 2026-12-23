@@ -65,6 +65,22 @@ docker run --rm --network host -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/sit
 Screenshots of every page, light and dark, for review: add `-e HANGAR_SITE_CAPTURES=1` and `tests/captures.spec.ts`
 (written to `test-results/captures/`).
 
+## Screenshots of the documentation
+
+The screenshots under `docs/images/` (1280 × 800, light theme, changing values masked) are taken again by the team when
+a screen changes, never at each build:
+
+```sh
+npm run captures                       # every spec of outils/captures/
+npm run captures -- depots-contenu     # one spec; PW_GREP=<title> for some screenshots only
+```
+
+`outils/captures/capturer.sh` takes the stack lock `pile-1` or `pile-2` of `hangar-deploiement` (3600 s at most),
+builds a throw-away stack `captures`, loads the demo data (fictitious range only), plays the specs
+(`securite-coquille-socle`, `admin-traitements-stockage`, `depots-contenu`), then removes the stack and gives the lock
+back. The commits it installs are set by `HANGAR_CAPTURES_DEPLOIEMENT`, `HANGAR_CAPTURES_BACKEND` and
+`HANGAR_CAPTURES_FRONTEND`. Review the images (`git diff --stat docs/images`) before committing them.
+
 ## Publication (not done, D-034)
 
 `.github/workflows/site.yml` only checks the site: it builds with `outils/construire-pages.sh` and runs the tests; it

@@ -1,0 +1,8 @@
+{
+  "name": "hangar-doc-captures",
+  "private": true,
+  "description": "Screenshots of the documentation (AIDE, RG-AIDE-017), played against a local stack loaded with the demo data. Run by capturer.sh.",
+  "devDependencies": {
+    "@playwright/test": "1.66.1"
+  }
+}

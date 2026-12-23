@@ -7,3 +7,7 @@ playwright-report/
 public/install.sh
 public/install.sh.sha256
 public/releases/
+# Screenshots of the documentation (outils/captures/capturer.sh): throw-away stack and run output.
+outils/captures/.pile/
+outils/captures/.resultats/
+outils/captures/node_modules/

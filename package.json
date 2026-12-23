@@ -17,6 +17,7 @@
     "preview": "ASTRO_TELEMETRY_DISABLED=1 astro preview --host 127.0.0.1 --port 4321",
     "dev": "ASTRO_TELEMETRY_DISABLED=1 astro dev --host 127.0.0.1",
     "test:e2e": "playwright test",
+    "captures": "bash outils/captures/capturer.sh",
     "check": "npm run sync:check && npm run build"
   },
   "dependencies": {
