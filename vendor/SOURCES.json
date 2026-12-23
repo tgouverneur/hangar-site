@@ -64,8 +64,8 @@
     ]
   },
   "hangar-deploiement": {
-    "commit": "bfbeae07d1",
-    "branche": "etape-7-2312/deploiement-installation",
+    "commit": "4d24d72480",
+    "branche": "main",
     "modifie": false,
     "fichiers": [
       {
@@ -91,8 +91,8 @@
     ]
   },
   "hangar-deploiement (installer)": {
-    "commit": "bfbeae07d1",
-    "branche": "etape-7-2312/deploiement-installation",
+    "commit": "4d24d72480",
+    "branche": "main",
     "modifie": false,
     "fichiers": [
       {
