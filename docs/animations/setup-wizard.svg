@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 250" class="aset" role="img"><title>How the setup wizard runs</title><desc>The setup token opens the wizard. Each step is sent to the server when you select Next and checked there; the choices are kept in a draft. Review sums them up and lets you edit any step. Finish checks everything again and applies it all at once, then deletes the token; if it fails, nothing is changed and you are back at Review. Then you sign in with the administrator account you created.</desc>
+<style>
+.aset{--bg:var(--hds-color-surface,#FFFFFF);--sunk:var(--hds-color-surface-sunken,#E9EDF1);--line:var(--hds-color-border,#D6DCE3);--strong:var(--hds-color-border-strong,#7A8597);--ink:var(--hds-color-text,#191D24);--mute:var(--hds-color-text-muted,#4F5A6A);--pri:var(--hds-color-primary,#2A5499);--pris:var(--hds-color-primary-subtle,#EEF4FB);--acc:var(--hds-color-accent,#B85404);--accs:var(--hds-color-accent-subtle,#FFF4E8);--ok:var(--hds-color-success,#1E7B3D);--oks:var(--hds-color-success-subtle,#E8F5EC);--bad:var(--hds-color-danger,#C2271B);--bads:var(--hds-color-danger-subtle,#FDECEA);--crate:var(--hds-color-logo-crate,#DB6600);--roof:var(--hds-color-logo-roof,#22447D);--warn:var(--hds-color-warning,#8A5A00);--warns:var(--hds-color-warning-subtle,#FFF6DB);font-family:var(--hds-font-sans,'IBM Plex Sans Variable','IBM Plex Sans',system-ui,sans-serif)}
+@media (prefers-color-scheme:dark){.aset{--bg:var(--hds-color-surface,#191D24);--sunk:var(--hds-color-surface-sunken,#0B0D11);--line:var(--hds-color-border,#2A303A);--strong:var(--hds-color-border-strong,#647083);--ink:var(--hds-color-text,#E9EDF1);--mute:var(--hds-color-text-muted,#B8C1CC);--pri:var(--hds-color-primary,#86ACDF);--pris:var(--hds-color-primary-subtle,#1A2A44);--acc:var(--hds-color-accent,#FFA54F);--accs:var(--hds-color-accent-subtle,#33220F);--ok:var(--hds-color-success,#7CD49A);--oks:var(--hds-color-success-subtle,#0F2A19);--bad:var(--hds-color-danger,#FF958B);--bads:var(--hds-color-danger-subtle,#3A1411);--crate:var(--hds-color-logo-crate,#FF8B22);--roof:var(--hds-color-logo-roof,#86ACDF);--warn:var(--hds-color-warning,#F2C14E);--warns:var(--hds-color-warning-subtle,#2E2408)}}
+@media (prefers-reduced-motion:reduce){.aset *{animation:none!important}}
+.aset text{fill:var(--ink);font-size:13px}
+.aset .aset-sm{font-size:11px;fill:var(--mute)}
+.aset .aset-b{font-weight:600}
+.aset .aset-box{fill:var(--bg);stroke:var(--strong);stroke-width:1.5}
+.aset .aset-grp{fill:var(--sunk);stroke:var(--line);stroke-width:1.5;stroke-dasharray:6 4}
+.aset .aset-wire{fill:none;stroke:var(--strong);stroke-width:1.5}
+.aset .aset-crate{fill:var(--crate)}
+.aset .aset-st{fill:var(--bg);stroke:var(--strong);stroke-width:1.5;animation:aset-hl 10s linear infinite}
+.aset .aset-ok{fill:var(--oks);stroke:var(--ok);stroke-width:1.5}
+.aset .aset-badw{fill:none;stroke:var(--bad);stroke-width:1.5;stroke-dasharray:5 4}
+.aset .aset-dot{fill:var(--line)}
+.aset .aset-doton{fill:var(--pri);animation:aset-dot 10s steps(1) infinite}
+@keyframes aset-hl{0%,100%{stroke:var(--strong);stroke-width:1.5}4%,16%{stroke:var(--acc);stroke-width:3}20%{stroke:var(--strong);stroke-width:1.5}}
+@keyframes aset-crate{0%,18%{transform:translate(-580px,0)}23%,40%{transform:translate(-435px,0)}45%,60%{transform:translate(-290px,0)}65%,80%{transform:translate(-145px,0)}85%,100%{transform:translate(0,0)}}
+.aset .aset-crate{animation:aset-crate 10s cubic-bezier(.65,0,.35,1) infinite}
+@keyframes aset-dot{0%{opacity:0}100%{opacity:1}}
+</style>
+<defs><marker id="aset-arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L8 4L0 8z" style="fill:var(--strong)"/></marker><marker id="aset-arrb" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L8 4L0 8z" style="fill:var(--bad)"/></marker></defs>
+<g><rect class="aset-st" style="animation-delay:0s" x="10" y="50" width="120" height="90" rx="10"/><text x="70" y="78" text-anchor="middle" class="aset-b">Setup token</text><text x="70" y="100" text-anchor="middle" class="aset-sm">from the installer</text><text x="70" y="116" text-anchor="middle" class="aset-sm">or the pod logs</text></g>
+<path class="aset-wire" d="M130 95H153" marker-end="url(#aset-arr)"/>
+<g><rect class="aset-st" style="animation-delay:2s" x="155" y="50" width="120" height="90" rx="10"/><text x="215" y="78" text-anchor="middle" class="aset-b">Steps</text><text x="215" y="100" text-anchor="middle" class="aset-sm">Next: checked by</text><text x="215" y="116" text-anchor="middle" class="aset-sm">the server, kept</text></g>
+<path class="aset-wire" d="M275 95H298" marker-end="url(#aset-arr)"/>
+<g><rect class="aset-st" style="animation-delay:4s" x="300" y="50" width="120" height="90" rx="10"/><text x="360" y="78" text-anchor="middle" class="aset-b">Review</text><text x="360" y="100" text-anchor="middle" class="aset-sm">every choice,</text><text x="360" y="116" text-anchor="middle" class="aset-sm">Edit any step</text></g>
+<path class="aset-wire" d="M420 95H443" marker-end="url(#aset-arr)"/>
+<g><rect class="aset-st" style="animation-delay:6s" x="445" y="50" width="120" height="90" rx="10"/><text x="505" y="78" text-anchor="middle" class="aset-b">Finish</text><text x="505" y="100" text-anchor="middle" class="aset-sm">all applied at once,</text><text x="505" y="116" text-anchor="middle" class="aset-sm">token deleted</text></g>
+<path class="aset-wire" d="M565 95H588" marker-end="url(#aset-arr)"/>
+<g><rect class="aset-ok" x="590" y="50" width="120" height="90" rx="10"/><text x="650" y="78" text-anchor="middle" class="aset-b">Sign in</text><text x="650" y="100" text-anchor="middle" class="aset-sm">with your own</text><text x="650" y="116" text-anchor="middle" class="aset-sm">administrator</text></g>
+<circle class="aset-dot" cx="167" cy="130" r="3"/>
+<circle class="aset-dot" cx="176" cy="130" r="3"/>
+<circle class="aset-dot" cx="185" cy="130" r="3"/>
+<circle class="aset-dot" cx="194" cy="130" r="3"/>
+<circle class="aset-dot" cx="203" cy="130" r="3"/>
+<circle class="aset-dot" cx="212" cy="130" r="3"/>
+<circle class="aset-dot" cx="221" cy="130" r="3"/>
+<circle class="aset-dot" cx="230" cy="130" r="3"/>
+<circle class="aset-dot" cx="239" cy="130" r="3"/>
+<circle class="aset-dot" cx="248" cy="130" r="3"/>
+<circle class="aset-dot" cx="257" cy="130" r="3"/>
+<circle class="aset-dot" cx="266" cy="130" r="3"/>
+<path class="aset-badw" d="M505 140V196H360V145" marker-end="url(#aset-arrb)"/><text x="432" y="214" text-anchor="middle" class="aset-sm">fails: nothing changed</text>
+<text x="10" y="242" class="aset-sm">Until Finish, Hangar serves only the wizard; nothing is applied.</text>
+<rect class="aset-crate" x="651" y="30" width="18" height="18" rx="2"/>
+</svg>

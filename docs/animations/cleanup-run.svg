@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 690 264" class="acln" role="img"><title>How a cleanup policy runs</title><desc>A policy deletes the components published more than 90 days ago but keeps the 3 latest versions. Every night, the cleanup task goes through the versions of lib-demo: versions 1.0 and 1.1 meet every criterion and are deleted; 1.2 is old enough but is one of the 3 latest versions, so it is kept, as are 1.3 and 1.4.</desc>
+<style>
+.acln{--bg:var(--hds-color-surface,#FFFFFF);--sunk:var(--hds-color-surface-sunken,#E9EDF1);--line:var(--hds-color-border,#D6DCE3);--strong:var(--hds-color-border-strong,#7A8597);--ink:var(--hds-color-text,#191D24);--mute:var(--hds-color-text-muted,#4F5A6A);--pri:var(--hds-color-primary,#2A5499);--pris:var(--hds-color-primary-subtle,#EEF4FB);--acc:var(--hds-color-accent,#B85404);--accs:var(--hds-color-accent-subtle,#FFF4E8);--ok:var(--hds-color-success,#1E7B3D);--oks:var(--hds-color-success-subtle,#E8F5EC);--bad:var(--hds-color-danger,#C2271B);--bads:var(--hds-color-danger-subtle,#FDECEA);--crate:var(--hds-color-logo-crate,#DB6600);--roof:var(--hds-color-logo-roof,#22447D);--onpri:var(--hds-color-on-primary,#FFFFFF);font-family:var(--hds-font-sans,'IBM Plex Sans Variable','IBM Plex Sans',system-ui,sans-serif)}
+@media (prefers-color-scheme:dark){.acln{--bg:var(--hds-color-surface,#191D24);--sunk:var(--hds-color-surface-sunken,#0B0D11);--line:var(--hds-color-border,#2A303A);--strong:var(--hds-color-border-strong,#647083);--ink:var(--hds-color-text,#E9EDF1);--mute:var(--hds-color-text-muted,#B8C1CC);--pri:var(--hds-color-primary,#86ACDF);--pris:var(--hds-color-primary-subtle,#1A2A44);--acc:var(--hds-color-accent,#FFA54F);--accs:var(--hds-color-accent-subtle,#33220F);--ok:var(--hds-color-success,#7CD49A);--oks:var(--hds-color-success-subtle,#0F2A19);--bad:var(--hds-color-danger,#FF958B);--bads:var(--hds-color-danger-subtle,#3A1411);--crate:var(--hds-color-logo-crate,#FF8B22);--roof:var(--hds-color-logo-roof,#86ACDF);--onpri:var(--hds-color-on-primary,#0D1B31)}}
+@media (prefers-reduced-motion:reduce){.acln *{animation:none!important}}
+.acln text{fill:var(--ink);font-size:13px}
+.acln .acln-sm{font-size:11px;fill:var(--mute)}
+.acln .acln-b{font-weight:600}
+.acln .acln-box{fill:var(--bg);stroke:var(--strong);stroke-width:1.5}
+.acln .acln-hub{fill:var(--pris);stroke:var(--pri);stroke-width:1.5}
+.acln .acln-ext{fill:var(--bg);stroke:var(--strong);stroke-width:1.5;stroke-dasharray:5 4}
+.acln .acln-wire{fill:none;stroke:var(--strong);stroke-width:1.5}
+.acln .acln-mono{font-family:var(--hds-font-mono,'IBM Plex Mono',monospace);font-size:11px;fill:var(--mute)}
+@keyframes acln-del{0%,30%{opacity:1}45%,85%{opacity:.18}100%{opacity:1}}
+@keyframes acln-scan{0%{transform:translateY(0)}40%{transform:translateY(150px)}40.01%,100%{transform:translateY(150px);opacity:0}}
+.acln .acln-gone{animation:acln-del 8s ease-in-out infinite}
+.acln .acln-bar{fill:var(--acc);opacity:.35;animation:acln-scan 8s linear infinite}
+.acln .acln-rowk{fill:var(--oks);stroke:var(--ok);stroke-width:1.2}
+.acln .acln-rowd{fill:var(--bads);stroke:var(--bad);stroke-width:1.2}
+@media (prefers-reduced-motion:reduce){.acln .acln-gone{opacity:.18}.acln .acln-bar{opacity:0}}
+</style>
+<rect class="acln-hub" x="14" y="52" width="222" height="154" rx="10"/><text x="125" y="80" text-anchor="middle" class="acln-b">Cleanup policy</text>
+<text x="28" y="108" class="acln-sm">Published more than (days) ago:</text><text x="28" y="126" class="acln-mono">90</text>
+<text x="28" y="152" class="acln-sm">Keep the latest versions:</text><text x="28" y="170" class="acln-mono">3</text>
+<text x="28" y="194" class="acln-sm">every night, task Repository cleanup</text>
+<rect class="acln-bar" x="256" y="46" width="300" height="6" rx="3"/>
+<g class="acln-gone"><rect class="acln-rowd acln-gone" x="256" y="52" width="300" height="26" rx="6"/><text x="268" y="69" class="acln-b">lib-demo 1.0</text><text x="386" y="69" class="acln-sm">published 400 days ago</text></g>
+<g class="acln-gone"><rect class="acln-rowd acln-gone" x="256" y="84" width="300" height="26" rx="6"/><text x="268" y="101" class="acln-b">lib-demo 1.1</text><text x="386" y="101" class="acln-sm">published 200 days ago</text></g>
+<g><rect class="acln-rowk" x="256" y="116" width="300" height="26" rx="6"/><text x="268" y="133" class="acln-b">lib-demo 1.2</text><text x="386" y="133" class="acln-sm">published 120 days ago</text></g>
+<g><rect class="acln-rowk" x="256" y="148" width="300" height="26" rx="6"/><text x="268" y="165" class="acln-b">lib-demo 1.3</text><text x="386" y="165" class="acln-sm">published 30 days ago</text></g>
+<g><rect class="acln-rowk" x="256" y="180" width="300" height="26" rx="6"/><text x="268" y="197" class="acln-b">lib-demo 1.4</text><text x="386" y="197" class="acln-sm">published 2 days ago</text></g>
+<text x="250" y="232" class="acln-sm">1.0 and 1.1 meet every criterion: deleted.</text>
+<text x="250" y="250" class="acln-sm">1.2 is older than 90 days, but is one of the 3 latest versions: kept.</text>
+</svg>

@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 300" class="agrp" role="img"><title>How a group storage spreads new files</title><desc>Two group storages of three members each. With the spread rule Rotate, each new file goes to the next member in turn: member 1, member 2, member 3, then member 1 again. With First writable, new files go to member 1 until it is full, then to member 2.</desc>
+<style>
+.agrp{--bg:var(--hds-color-surface,#FFFFFF);--sunk:var(--hds-color-surface-sunken,#E9EDF1);--line:var(--hds-color-border,#D6DCE3);--strong:var(--hds-color-border-strong,#7A8597);--ink:var(--hds-color-text,#191D24);--mute:var(--hds-color-text-muted,#4F5A6A);--pri:var(--hds-color-primary,#2A5499);--pris:var(--hds-color-primary-subtle,#EEF4FB);--acc:var(--hds-color-accent,#B85404);--accs:var(--hds-color-accent-subtle,#FFF4E8);--ok:var(--hds-color-success,#1E7B3D);--oks:var(--hds-color-success-subtle,#E8F5EC);--bad:var(--hds-color-danger,#C2271B);--bads:var(--hds-color-danger-subtle,#FDECEA);--crate:var(--hds-color-logo-crate,#DB6600);--roof:var(--hds-color-logo-roof,#22447D);--warn:var(--hds-color-warning,#8A5A00);--warns:var(--hds-color-warning-subtle,#FFF6DB);font-family:var(--hds-font-sans,'IBM Plex Sans Variable','IBM Plex Sans',system-ui,sans-serif)}
+@media (prefers-color-scheme:dark){.agrp{--bg:var(--hds-color-surface,#191D24);--sunk:var(--hds-color-surface-sunken,#0B0D11);--line:var(--hds-color-border,#2A303A);--strong:var(--hds-color-border-strong,#647083);--ink:var(--hds-color-text,#E9EDF1);--mute:var(--hds-color-text-muted,#B8C1CC);--pri:var(--hds-color-primary,#86ACDF);--pris:var(--hds-color-primary-subtle,#1A2A44);--acc:var(--hds-color-accent,#FFA54F);--accs:var(--hds-color-accent-subtle,#33220F);--ok:var(--hds-color-success,#7CD49A);--oks:var(--hds-color-success-subtle,#0F2A19);--bad:var(--hds-color-danger,#FF958B);--bads:var(--hds-color-danger-subtle,#3A1411);--crate:var(--hds-color-logo-crate,#FF8B22);--roof:var(--hds-color-logo-roof,#86ACDF);--warn:var(--hds-color-warning,#F2C14E);--warns:var(--hds-color-warning-subtle,#2E2408)}}
+@media (prefers-reduced-motion:reduce){.agrp *{animation:none!important}}
+.agrp text{fill:var(--ink);font-size:13px}
+.agrp .agrp-sm{font-size:11px;fill:var(--mute)}
+.agrp .agrp-b{font-weight:600}
+.agrp .agrp-box{fill:var(--bg);stroke:var(--strong);stroke-width:1.5}
+.agrp .agrp-grp{fill:var(--sunk);stroke:var(--line);stroke-width:1.5;stroke-dasharray:6 4}
+.agrp .agrp-wire{fill:none;stroke:var(--strong);stroke-width:1.5}
+.agrp .agrp-crate{fill:var(--crate)}
+.agrp .agrp-full{fill:var(--warns);stroke:var(--warn);stroke-width:1.2;animation:agrp-full 10s linear infinite}
+.agrp .agrp-fullt{font-size:11px;fill:var(--warn);font-weight:600;animation:agrp-full 10s linear infinite}
+@keyframes agrp-c1{0%{transform:translate(110px,-191px);opacity:0}2%{transform:translate(110px,-191px);opacity:1}12%,92%{transform:translate(0,0);opacity:1}97%,100%{transform:translate(0,0);opacity:0}}
+@keyframes agrp-c2{0%{transform:translate(0px,-191px);opacity:0}22%{transform:translate(0px,-191px);opacity:0}24%{transform:translate(0px,-191px);opacity:1}34%,92%{transform:translate(0,0);opacity:1}97%,100%{transform:translate(0,0);opacity:0}}
+@keyframes agrp-c3{0%{transform:translate(-110px,-191px);opacity:0}44%{transform:translate(-110px,-191px);opacity:0}46%{transform:translate(-110px,-191px);opacity:1}56%,92%{transform:translate(0,0);opacity:1}97%,100%{transform:translate(0,0);opacity:0}}
+@keyframes agrp-c4{0%{transform:translate(110px,-169px);opacity:0}66%{transform:translate(110px,-169px);opacity:0}68%{transform:translate(110px,-169px);opacity:1}78%,92%{transform:translate(0,0);opacity:1}97%,100%{transform:translate(0,0);opacity:0}}
+@keyframes agrp-c5{0%{transform:translate(110px,-191px);opacity:0}2%{transform:translate(110px,-191px);opacity:1}12%,92%{transform:translate(0,0);opacity:1}97%,100%{transform:translate(0,0);opacity:0}}
+@keyframes agrp-c6{0%{transform:translate(110px,-169px);opacity:0}18%{transform:translate(110px,-169px);opacity:0}20%{transform:translate(110px,-169px);opacity:1}30%,92%{transform:translate(0,0);opacity:1}97%,100%{transform:translate(0,0);opacity:0}}
+@keyframes agrp-c7{0%{transform:translate(110px,-147px);opacity:0}36%{transform:translate(110px,-147px);opacity:0}38%{transform:translate(110px,-147px);opacity:1}48%,92%{transform:translate(0,0);opacity:1}97%,100%{transform:translate(0,0);opacity:0}}
+@keyframes agrp-c8{0%{transform:translate(0px,-191px);opacity:0}64%{transform:translate(0px,-191px);opacity:0}66%{transform:translate(0px,-191px);opacity:1}76%,92%{transform:translate(0,0);opacity:1}97%,100%{transform:translate(0,0);opacity:0}}
+@keyframes agrp-full{0%,56%{opacity:0}58%,92%{opacity:1}97%,100%{opacity:0}}
+@keyframes agrp-hl{0%,100%{stroke:var(--strong)}}
+</style>
+<defs><marker id="agrp-arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L8 4L0 8z" style="fill:var(--strong)"/></marker></defs>
+<text x="20" y="22" class="agrp-b">Rotate</text>
+<text x="185" y="44" text-anchor="middle" class="agrp-sm">new files</text>
+<path class="agrp-wire" d="M185 74V97" marker-end="url(#agrp-arr)"/>
+<rect class="agrp-grp" x="15" y="100" width="340" height="185" rx="12"/>
+<text x="27" y="122" class="agrp-sm">group storage</text>
+<rect class="agrp-box" x="25" y="132" width="100" height="140" rx="8"/>
+<text x="75" y="152" text-anchor="middle" class="agrp-sm">member 1</text>
+<rect class="agrp-box" x="135" y="132" width="100" height="140" rx="8"/>
+<text x="185" y="152" text-anchor="middle" class="agrp-sm">member 2</text>
+<rect class="agrp-box" x="245" y="132" width="100" height="140" rx="8"/>
+<text x="295" y="152" text-anchor="middle" class="agrp-sm">member 3</text>
+<text x="390" y="22" class="agrp-b">First writable</text>
+<text x="555" y="44" text-anchor="middle" class="agrp-sm">new files</text>
+<path class="agrp-wire" d="M555 74V97" marker-end="url(#agrp-arr)"/>
+<rect class="agrp-grp" x="385" y="100" width="340" height="185" rx="12"/>
+<text x="397" y="122" class="agrp-sm">group storage</text>
+<rect class="agrp-box" x="395" y="132" width="100" height="140" rx="8"/>
+<text x="445" y="152" text-anchor="middle" class="agrp-sm">member 1</text>
+<rect class="agrp-box" x="505" y="132" width="100" height="140" rx="8"/>
+<text x="555" y="152" text-anchor="middle" class="agrp-sm">member 2</text>
+<rect class="agrp-box" x="615" y="132" width="100" height="140" rx="8"/>
+<text x="665" y="152" text-anchor="middle" class="agrp-sm">member 3</text>
+<rect class="agrp-full" x="420" y="164" width="50" height="20" rx="10"/><text class="agrp-fullt" x="445" y="178" text-anchor="middle">full</text>
+<rect class="agrp-crate" style="animation:agrp-c1 10s cubic-bezier(.65,0,.35,1) infinite" x="66" y="244" width="18" height="18" rx="2"/>
+<rect class="agrp-crate" style="animation:agrp-c2 10s cubic-bezier(.65,0,.35,1) infinite" x="176" y="244" width="18" height="18" rx="2"/>
+<rect class="agrp-crate" style="animation:agrp-c3 10s cubic-bezier(.65,0,.35,1) infinite" x="286" y="244" width="18" height="18" rx="2"/>
+<rect class="agrp-crate" style="animation:agrp-c4 10s cubic-bezier(.65,0,.35,1) infinite" x="66" y="222" width="18" height="18" rx="2"/>
+<rect class="agrp-crate" style="animation:agrp-c5 10s cubic-bezier(.65,0,.35,1) infinite" x="436" y="244" width="18" height="18" rx="2"/>
+<rect class="agrp-crate" style="animation:agrp-c6 10s cubic-bezier(.65,0,.35,1) infinite" x="436" y="222" width="18" height="18" rx="2"/>
+<rect class="agrp-crate" style="animation:agrp-c7 10s cubic-bezier(.65,0,.35,1) infinite" x="436" y="200" width="18" height="18" rx="2"/>
+<rect class="agrp-crate" style="animation:agrp-c8 10s cubic-bezier(.65,0,.35,1) infinite" x="546" y="244" width="18" height="18" rx="2"/>
+</svg>
