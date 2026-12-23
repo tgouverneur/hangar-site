@@ -24,7 +24,7 @@ list: `repository-view:*:*:browse,read` lets someone browse and read every repos
 | **Wildcard** | Permission pattern | the pattern itself | Anything; for experienced administrators |
 | **Repository content** | Format, Repository, Actions | `repository-view:<format>:<repository>:<actions>` | The content of repositories: browse, read (download), edit, add (upload), delete |
 | **Repository settings** | Format, Repository, Actions | `repository-admin:<format>:<repository>:<actions>` | The settings of repositories: see them in the list, change them, create, delete |
-| **Selected content** | Content selector, Format, Repository, Actions | `repository-content-selector:<selector>:<format>:<repository>:<actions>` | Only the part of a repository's content that a *content selector* (Repositories › Rules › Content selectors) matches |
+| **Selected content** | Content selector, Format, Repository, Actions | `repository-content-selector:<selector>:<format>:<repository>:<actions>` | Only the part of a repository's content that a *content selector* ([Repositories › Rules › Content selectors](../repositories/content-selectors.md)) matches |
 
 Hangar creates the repository privileges for you: for every repository, one *Repository content* privilege per action
 and *Repository settings* privileges, removed again when the repository is deleted; plus privileges for all

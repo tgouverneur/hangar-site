@@ -7,8 +7,8 @@ order: 40
 
 # Interface settings and page banners
 
-Two capabilities change how the screens of Hangar behave for everyone. Both are edited in **Operations › Server
-settings › Capabilities**, like any capability, and apply on every instance within 5 seconds; open screens pick the new
+Two capabilities change how the screens of Hangar behave for everyone. Both are edited in [**Operations › Server
+settings › Capabilities**](capabilities.md), like any capability, and apply on every instance within 5 seconds; open screens pick the new
 values up without being reloaded.
 
 ## Interface settings {#ui-settings}

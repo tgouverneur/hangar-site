@@ -26,11 +26,11 @@ order: 10                            # place in its section, smallest first
 
 | Write | You get |
 |---|---|
-| `## Create a repository {#create-repository}` | A heading with a fixed anchor, used by the help links of the screens. Keep anchors stable. |
+| `## Create a repository {#create-repository}` | A heading with a fixed anchor, used by the help links of the screens. Keep anchors stable: the help table of the screens (`src/app/shared/help/help-links.ts` and `field-help-links.ts` of hangar-frontend) points at them, and its tests refuse a link to a missing anchor. |
 | `## 3. Install the chart` | In a guide, a numbered step. |
 | `[Upgrade](../install/upgrade.md#vm)` | A link to another page: always the relative path of its `.md` file. |
 | `![Text that says what it shows](../animations/vm-update.svg)` | An animation, alone in its paragraph (see below). |
-| `![Text](../images/<page>/<anchor>.png)` | A screenshot (taken with Playwright by the AIDE tools). |
+| `![Text](../images/<page>/<anchor>.png)` | A screenshot (taken with Playwright by `npm run captures`, see the README of the repository). |
 | `{{VERSION}}`, `{{KUBE_VERSION}}`, `{{SITE_URL}}` | The Hangar version the documentation describes, the lowest Kubernetes version of the chart, the address of the site. Replaced when the site and the embedded documentation are built. |
 | ```` ```sh ```` blocks | A command, with a Copy button. |
 | `<details><summary>…</summary> … </details>` | A part that opens on demand. |

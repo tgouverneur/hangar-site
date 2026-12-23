@@ -129,7 +129,9 @@ steps how to point a build tool at Hangar:
 1. **Choose a repository** — open Repositories in the menu and pick the repository your tool should use.
 2. **Copy its address** — copy the address shown for that repository and paste it into the settings of your tool.
 
-The settings of each tool are explained in the client guides (Maven, npm, Docker, pip, Helm, apt, raw files).
+The settings of each tool are explained in the client guides: [Maven](../clients/maven.md), [npm](../clients/npm.md),
+[Docker](../clients/docker.md), [pip](../clients/pypi.md), [Helm](../clients/helm.md), [apt](../clients/apt.md),
+[raw files](../clients/raw.md).
 
 Once you close this window, the action is no longer offered in this browser.
 

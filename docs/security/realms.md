@@ -25,8 +25,8 @@ password decides who signs in, and which roles apply.
 | **SAML** | Single sign-on through a SAML 2.0 identity provider ("Sign in with your organisation"). | [SAML](saml.md) |
 | **OAuth 2.0 / OpenID Connect** | Single sign-on through an OpenID Connect identity provider. | [OAuth 2.0 / OpenID Connect](oidc.md) |
 | **User tokens** | Accepts the name code and pass code of a user token in place of a username and password. | [User tokens](user-tokens.md) |
-| **npm tokens** | Accepts the token that `npm login` obtains from an npm repository. | npm client guide |
-| **Default role** | Gives every signed-in user an extra role, chosen in the capability "Default role". It signs no one in by itself. If that role does not exist, the Status page shows a failing check: "Default role *role* does not exist." | Capabilities |
+| **npm tokens** | Accepts the token that `npm login` obtains from an npm repository. | [npm client guide](../clients/npm.md#login) |
+| **Default role** | Gives every signed-in user an extra role, chosen in the capability "Default role". It signs no one in by itself. If that role does not exist, the [Status](../support/status.md) page shows a failing check: "Default role *role* does not exist." | [Capabilities](../system/capabilities.md) |
 
 A realm whose part of Hangar is not available is not offered. A new installation uses **Local users** only.
 
