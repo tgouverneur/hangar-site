@@ -15,7 +15,7 @@ create and configure repositories and the rules that act on them.
 
 | Notion | What it is | Page |
 |---|---|---|
-| **Format** | The kind of package a repository holds: `maven2`, `apt`, `raw`, `docker`, `npm`, `pypi` or `helm`. It follows the tool your teams use, and it never changes once the repository exists. | [Formats and clients](../getting-started/formats.md) |
+| **Format** | The kind of package a repository holds: `maven2`, `apt`, `raw`, `docker`, `npm`, `pypi` or `helm`. It follows the tool your teams use, and it never changes once the repository exists. An administrator turns each format on or off. | [Formats and clients](../getting-started/formats.md), [Formats](formats.md) |
 | **Hosted** repository | Stores what your builds publish (`mvn deploy`, `docker push`, `npm publish`…). | [Repositories](repositories.md) |
 | **Proxy** repository | Fetches components from a remote registry (Maven Central, Docker Hub, the npm registry, PyPI…) the first time someone asks for them, and keeps a copy. | [Repositories](repositories.md) |
 | **Group** repository | One address for several repositories of the same format. It asks its members in order and answers with the first one that has the file. A group never accepts uploads. | [Repositories](repositories.md) |
