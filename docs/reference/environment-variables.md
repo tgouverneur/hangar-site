@@ -33,6 +33,8 @@ Settings that Hangar no longer uses are ignored, and those of the setup are desc
 | `HANGAR_HTTP_MAX_THREADS` | `400` | How many requests an instance serves at the same time at most. |
 | `HANGAR_HTTP_IDLE_TIMEOUT` | `30000ms` | How long an idle connection is kept open. |
 | `HANGAR_SHUTDOWN_TIMEOUT` | `30s` | When an instance stops, how long requests in progress may take to finish before they are cut. |
+| `HANGAR_DEPLOYMENT_MODE` | `compose` | How Hangar is deployed: `vm` (set by the VM installer), `kubernetes` (set by the Helm chart) or `compose`. It decides whether the [setup wizard](../install/setup-wizard.md) offers the HTTPS certificate step and whether Hangar can update itself in one click ([One-click update on a VM](../system/updates.md#one-click-update)). Any other value stops the start: "HANGAR_DEPLOYMENT_MODE must be one of: vm, kubernetes, compose." Shown in the system information of each instance. |
+| `HANGAR_SETUP_TOKEN` | (empty: generated) | The one-time token the [setup wizard](../install/setup-wizard.md#token) asks for, 32 characters at least (a shorter one stops the start). Empty: Hangar generates one and writes it to its log at start-up. Not used once the setup is finished. |
 | `HANGAR_BASE_URL_FORCE` | `false` | Initial state of the fixed public address ([Public address](../system/base-url.md)). |
 | `HANGAR_LIFECYCLE_STARTUP_PHASE` | (empty) | Stops the start-up at a phase, to investigate a problem: `KERNEL`, `STORAGE`, `RESTORE`, `UPGRADE`, `SCHEMAS`, `EVENTS`, `SECURITY`, `SERVICES`, `REPOSITORIES`, `CAPABILITIES`, `TASKS`. Empty: every phase. See [The server](server.md#startup). |
 | `HANGAR_STARTUP_TASK_DELAY_SECONDS` | `0` | Waits this many seconds before starting the scheduled tasks after a start. |
