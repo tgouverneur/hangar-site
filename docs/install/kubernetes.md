@@ -251,7 +251,9 @@ docker:
   # First and last port, 100 ports at most.
   portRange: "18000-18019"
   service:
-    # LoadBalancer or NodePort
+    # LoadBalancer or NodePort. With NodePort, each node port is the port itself (18000, 18001…), so that the address
+    # <host>:<port> shown by Hangar is the one docker clients reach: the node port range of the cluster
+    # (--service-node-port-range of the Kubernetes API server, 30000-32767 by default) must hold docker.portRange.
     type: LoadBalancer
     annotations: {}
   tls:
@@ -372,6 +374,12 @@ check; it fails with the name of the check that did not answer.
 Each docker repository answers on its own port, which an Ingress cannot route. With `docker.enabled: true`, the chart adds
 the Service `hangar-docker` (type `LoadBalancer`, or `NodePort` with `docker.service.type`) that publishes the ports of
 `docker.portRange` (`18000-18019` by default, 100 ports at most). Hangar only gives docker repositories ports of that range.
+
+With `NodePort`, each node port is the port itself (`nodePort: 18000` for port 18000, and so on), so that the address
+`<host>:<port>` that Hangar shows for a docker repository is the one docker clients reach. The node port range of the
+cluster must hold `docker.portRange`: it is `30000-32767` by default, set by `--service-node-port-range` of the Kubernetes
+API server (on kind, in the `kubeadmConfigPatches` of the cluster). Otherwise Kubernetes refuses the Service. Clients reach
+the ports on any node, or on a load balancer in front of the nodes that keeps the same port numbers.
 
 Give these ports a certificate with `docker.tls.secretName` (a Secret of type `kubernetes.io/tls`). Without it, they answer
 in plain HTTP, the notes of the chart warn you, and every docker client must list them in `insecure-registries`.

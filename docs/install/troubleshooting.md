@@ -62,6 +62,7 @@ refused, and the previous one stays in place.
 - `Not confirmed. Nothing was changed.`
 - `--docker-ports: use <first>-<last>, for example 18000-18019.`
 - `--timeout: use a number of seconds between 60 and 86400.`
+- `--update-timeout: use a number of seconds between 60 and 86400.`
 - `--registry: use <host[:port]>/<path>, for example registry.example.org/hangar (no https://).`
 - `--hostname: not a valid host name: <…>`
 - `--http-port, --https-port: use a port number.`

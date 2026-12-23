@@ -1,0 +1,26 @@
+---
+// The /docs address of an installation guide leads to the guide (/install/<guide>), and keeps the section asked for:
+// the VM installer names /docs/install/upgrade#postgresql, #rollback-failed or #rollback. A plain redirect (meta
+// refresh) loses the part after "#", so the page moves on with it by script, and without script by the meta refresh.
+import { GUIDES, SITE_URL } from '../../../lib/site.mjs';
+
+export function getStaticPaths() {
+  return GUIDES.map((g) => ({ params: { guide: g.replace(/^install\//, '') } }));
+}
+const cible = `/install/${Astro.params.guide}`;
+const canonique = new URL(cible, SITE_URL + '/').toString();
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Redirecting to: {cible}</title>
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={canonique} />
+    <script is:inline define:vars={{ cible }}>location.replace(cible + location.hash);</script>
+    <noscript><meta http-equiv="refresh" content={`0;url=${cible}`} /></noscript>
+  </head>
+  <body>
+    <a href={cible}>Redirecting from <code>/docs{cible}/</code> to <code>{cible}</code></a>
+  </body>
+</html>

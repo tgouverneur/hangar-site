@@ -1,6 +1,6 @@
 {
   "hangar-frontend": {
-    "commit": "b3b8a95cc7",
+    "commit": "fa634cc8e9",
     "branche": "main",
     "modifie": false,
     "dossier": "design-system",
@@ -64,8 +64,8 @@
     ]
   },
   "hangar-deploiement": {
-    "commit": "de3ea4f02c",
-    "branche": "main",
+    "commit": "bfbeae07d1",
+    "branche": "etape-7-2312/deploiement-installation",
     "modifie": false,
     "fichiers": [
       {
@@ -74,11 +74,11 @@
       },
       {
         "chemin": "chart/hangar/values.yaml",
-        "sha256": "2b7aeb22819919eaa5b50ab57bf34b6fb8fc3d5e01720ca75d72b3ecf9dd4a63"
+        "sha256": "5e882a30593d8e64b06fd4d7592cb26dbe3f3ab36baecc92beb2e624ae5b8d66"
       },
       {
         "chemin": "chart/hangar/templates/NOTES.txt",
-        "sha256": "8b5e6c7b3e429389ef5034ca1806800af41714ec0164e44c189b1815b03cc3bc"
+        "sha256": "f1c32423f37ab4571ad078352eb59123d9efd5d1681176062b0e3a16f1d3c016"
       },
       {
         "chemin": "chart/hangar/templates/_helpers.tpl",
@@ -91,13 +91,13 @@
     ]
   },
   "hangar-deploiement (installer)": {
-    "commit": "de3ea4f02c",
-    "branche": "main",
+    "commit": "bfbeae07d1",
+    "branche": "etape-7-2312/deploiement-installation",
     "modifie": false,
     "fichiers": [
       {
         "chemin": "vm/install.sh",
-        "sha256": "8ddc8b7f9af3776a0025173adae9f918accbe906dd935f9806771f0860d5a50a"
+        "sha256": "f42555e2b0f2a50ecb3c7a078b2f5930b71473b0619c8e74aa2b33e971c5a668"
       }
     ]
   }

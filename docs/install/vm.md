@@ -76,6 +76,9 @@ can take longer (about 40 minutes on an emulated machine): use `--timeout 3600` 
 keeps starting. Wait, run `sudo /opt/hangar/bin/install.sh status` until it says `Health: OK`, then
 `sudo /opt/hangar/bin/install.sh token`.
 
+Updates have their own, shorter limit: 600 seconds by default, `--update-timeout` to change it (kept for the next
+updates). A new version that is not healthy by then is rolled back ([Upgrade](upgrade.md#vm)).
+
 The token is printed on the installer's standard output: do not redirect that output to a file or a log that is kept.
 
 ### Options {#options}
@@ -110,7 +113,10 @@ Options:
                             Same value as image.registry of the Helm chart, e.g. registry.example.org/hangar
   --versions-url <url>      Address of the versions file
   --proxy <url>             Outgoing HTTP proxy for the installer and for Hangar
-  --timeout <seconds>       How long to wait for Hangar to be healthy (default: 1800; kept for updates)
+  --timeout <seconds>       How long the installation waits for Hangar to be healthy (default: 1800; kept)
+  --update-timeout <seconds>
+                            How long an update or a rollback waits for Hangar to be healthy; a new version that is
+                            not healthy by then is rolled back (default: 600; kept)
   --purge                   uninstall: also delete data, configuration and backups
   --force                   install: try on a system that is not supported
   --yes                     Do not ask anything
