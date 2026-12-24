@@ -61,7 +61,7 @@ to find the lines that follow. Needs `logging:create`.
 ## Log levels {#log-levels}
 
 Operations > Logs > **Log levels** lists the loggers that have a level of their own. A logger is a part of Hangar, named
-like its code (`be.civadis.hangar.stockage` for storage, for example); the level says which messages it writes, from the
+like its code (`net.espix.hangar.stockage` for storage, for example); the level says which messages it writes, from the
 least to the most: `OFF`, `ERROR`, `WARN`, `INFO`, `DEBUG`, `TRACE`. A logger without its own level takes the level of
 the closest logger above it in the name.
 
