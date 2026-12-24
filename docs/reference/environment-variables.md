@@ -88,6 +88,7 @@ Where the files of the components are kept (see the Storage section).
 | `HANGAR_PROXY_PRIVATE_NETWORKS_CACHE_SIZE` | `1000` | How many host checks are remembered. |
 | `HANGAR_PROXY_PRIVATE_NETWORKS_CACHE_EXPIRATION` | `10m` | For how long. |
 | `HANGAR_PROXY_REMOTE_HOSTS_FILE` | (empty) | A file where each instance writes the hosts added to the permitted remote hosts, one per line, for an outbound proxy of the installation to read. Empty: not written. |
+| `HANGAR_UPDATES_DEFAULT_URL` | `https://hangar.espix.net/releases/versions.json` | The default address of the [version file](../system/updates.md#version-file), offered by the setup wizard and the Updates screen. The VM installer sets it to the versions file it was installed from (`--versions-url`); the Helm chart to `versionsUrl` when set. Empty: no default address. |
 
 ## Logs and screens {#logs}
 

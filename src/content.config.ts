@@ -13,9 +13,10 @@ const docs = defineCollection({
   }),
 });
 
-// Notes of each version (releases/notes/<X.Y.Z>.md), shown at /releases/<X.Y.Z>.
+// Notes of each version (releases/notes/<X.Y.Z>.md), shown at /releases/<X.Y.Z>. The id is the file name as it is: the
+// default id is a slug, which drops the dots ("0.1.0" became "010") and left every page without its notes.
 const notes = defineCollection({
-  loader: glob({ base: './releases/notes', pattern: '*.md' }),
+  loader: glob({ base: './releases/notes', pattern: '*.md', generateId: ({ entry }) => entry.replace(/\.md$/, '') }),
   schema: z.object({}).passthrough(),
 });
 

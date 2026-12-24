@@ -74,4 +74,4 @@ instance. A support ZIP can include these values ("JMX data").
 | `hangar.support-zip.max-file-size`, `hangar.support-zip.max-zip-size` | 30 MB, 50 MB | The size limits of a [support ZIP](support-bundle.md#support-zip-limits). |
 | `hangar.webhook.pool-size` | 128 | How many [webhook](../system/webhooks.md) requests an instance sends at the same time. |
 | `hangar.health-check.encryption` | true | Runs the Encryption key health check. |
-| `hangar.updates.default-url` | set at build time | The default address of the [version file](../system/updates.md#version-file). |
+| `hangar.updates.default-url` | `https://hangar.espix.net/releases/versions.json` | The default address of the [version file](../system/updates.md#version-file) (`HANGAR_UPDATES_DEFAULT_URL`; the VM installer sets it to the versions file it was installed from). |

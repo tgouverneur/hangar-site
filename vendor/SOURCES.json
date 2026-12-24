@@ -1,6 +1,6 @@
 {
   "hangar-frontend": {
-    "commit": "fa634cc8e9",
+    "commit": "575fb9b9ec",
     "branche": "main",
     "modifie": false,
     "dossier": "design-system",
@@ -64,7 +64,7 @@
     ]
   },
   "hangar-deploiement": {
-    "commit": "670f6efd66",
+    "commit": "c3f79b1065",
     "branche": "main",
     "modifie": false,
     "fichiers": [
@@ -91,13 +91,13 @@
     ]
   },
   "hangar-deploiement (installer)": {
-    "commit": "670f6efd66",
+    "commit": "c3f79b1065",
     "branche": "main",
     "modifie": false,
     "fichiers": [
       {
         "chemin": "vm/install.sh",
-        "sha256": "6b1380ab12a4638c236e88a043e021ff45d1149d4b2e217cbaa98b7677417c7d"
+        "sha256": "f031cc2d9e7cf2e3361a8114356edf408f7c3ac889c5046083af26d601bb11bd"
       }
     ]
   }
