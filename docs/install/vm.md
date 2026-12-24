@@ -20,12 +20,13 @@ address of Hangar and the setup token. The same script updates, backs up, rolls 
 - Ports 80 and 443 free, and the ports of the docker repositories (18000 to 18019 by default). This prints only its
   header line when they are all free: `sudo ss -ltnp '( sport = :80 or sport = :443 or ( sport >= :18000 and sport <= :18019 ) )'`.
 - A host name that clients use to reach the machine, for example `hangar.example.org`, already in your DNS.
-- Root access (`sudo`), and access to the versions file and to the image registry. The public versions file is
-  {{SITE_URL}}/releases/versions.json (`--versions-url` for another one); the registry is the one the versions file names
-  (`ghcr.io/tgouverneur/hangar` for the public releases), unless you give another
+- Root access (`sudo`), and access to the versions file and to the image registries. The public versions file is
+  {{SITE_URL}}/releases/versions.json (`--versions-url` for another one). The Hangar images come from the registry the
+  versions file names (`ghcr.io/tgouverneur/hangar` for the public releases), unless you give another
   one with `--registry <host[:port]>/<path>`: the part of the image address before `hangar-backend` (for
   `registry.example.org/hangar/hangar-backend`, it is `registry.example.org/hangar`), the same value as `image.registry`
-  of the Helm chart. If the registry or the site use a private certificate authority, add it to the system's trusted
+  of the Helm chart. PostgreSQL and nginx are the official images of Docker Hub (`docker.io/library/postgres`,
+  `docker.io/library/nginx`), pulled by the digest the versions file gives, whatever `--registry` says. If the registry or the site use a private certificate authority, add it to the system's trusted
   authorities (`/usr/local/share/ca-certificates/`, then `update-ca-certificates`). Docker reads them when it starts:
   if Docker was already running when you added the authority, restart it, or copy the authority to
   `/etc/docker/certs.d/<host[:port]>/ca.crt` (read at each pull, no restart). When the installer installs Docker, the
@@ -109,9 +110,10 @@ Options:
   --version <X.Y.Z>         Version to install (default: latest stable version)
   --to <X.Y.Z>              update: version to update to (default: latest stable version)
   --registry <host[:port]/path>
-                            Where the images are: <registry>/hangar-backend, <registry>/hangar-frontend,
-                            <registry>/postgres and <registry>/proxy (default: as in the versions file).
-                            Same value as image.registry of the Helm chart, e.g. registry.example.org/hangar
+                            Where the Hangar images are: <registry>/hangar-backend and <registry>/hangar-frontend
+                            (default: as in the versions file). Same value as image.registry of the Helm chart,
+                            e.g. registry.example.org/hangar. PostgreSQL and nginx always come from the address
+                            the versions file gives (Docker Hub for the public releases).
   --versions-url <url>      Address of the versions file
   --proxy <url>             Outgoing HTTP proxy for the installer and for Hangar
   --timeout <seconds>       How long the installation waits for Hangar to be healthy (default: 1800; kept)

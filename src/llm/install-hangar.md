@@ -125,8 +125,10 @@ Two addresses, never mixed up:
 - **The image registry**: what comes before the image name. For a backend image `registry.example.org/hangar/hangar-backend:{{VERSION}}`,
   the image registry is `registry.example.org/hangar`. This is the value of `--registry` (VM installer) and of
   `image.registry` (Helm chart): the same value, always `<host[:port]>/<path>`, without `https://` and without the image
-  name. The VM pulls `<registry>/hangar-backend`, `<registry>/hangar-frontend`, `<registry>/postgres` and
-  `<registry>/proxy`; the chart pulls the first two.
+  name. The VM and the chart pull `<registry>/hangar-backend` and `<registry>/hangar-frontend`. The VM also runs
+  PostgreSQL and nginx: those are the official images of Docker Hub (`docker.io/library/postgres`,
+  `docker.io/library/nginx`), pulled by the sha256 digest the versions file gives; `--registry` does not change them, so
+  a VM also needs to reach Docker Hub.
 - **The chart**: `chart.reference` of the versions file, for example `oci://ghcr.io/tgouverneur/charts/hangar`, used as is
   by `helm install`, with `--version` = the Hangar version.
 
@@ -279,9 +281,10 @@ Options:
   --version <X.Y.Z>         Version to install (default: latest stable version)
   --to <X.Y.Z>              update: version to update to (default: latest stable version)
   --registry <host[:port]/path>
-                            Where the images are: <registry>/hangar-backend, <registry>/hangar-frontend,
-                            <registry>/postgres and <registry>/proxy (default: as in the versions file).
-                            Same value as image.registry of the Helm chart, e.g. registry.example.org/hangar
+                            Where the Hangar images are: <registry>/hangar-backend and <registry>/hangar-frontend
+                            (default: as in the versions file). Same value as image.registry of the Helm chart,
+                            e.g. registry.example.org/hangar. PostgreSQL and nginx always come from the address
+                            the versions file gives (Docker Hub for the public releases).
   --versions-url <url>      Address of the versions file
   --proxy <url>             Outgoing HTTP proxy for the installer and for Hangar
   --timeout <seconds>       How long the installation waits for Hangar to be healthy (default: 1800; kept)
@@ -735,7 +738,7 @@ Give the person, once: the address (`https://<host>/`) and the setup token (with
 | `Docker … is too old (24 or later needed).` | Ask the person before updating Docker. |
 | `No address for the versions file: use --versions-url <url>.` | Ask the person for the address of the versions file. |
 | `Cannot read the versions file at …` | Check the address; with a private authority, make it trusted (section 2). |
-| `Cannot download the image <reference> of Hangar …: <Docker's answer>.` | The reference shown is what was pulled. Unknown host, timeout, connection refused: the registry is not reachable from this machine; certificate error: trust its authority (section 2); not found: wrong `--registry` (it is `<host[:port]>/<path>`, the part before `hangar-backend`). Then run `install` again. |
+| `Cannot download the image <reference> of Hangar …: <Docker's answer>.` | The reference shown is what was pulled. Unknown host, timeout, connection refused: the registry is not reachable from this machine (for `docker.io/library/postgres` or `docker.io/library/nginx`: Docker Hub; `toomanyrequests`: wait, or sign Docker in to Docker Hub); certificate error: trust its authority (section 2); not found: wrong `--registry` (it is `<host[:port]>/<path>`, the part before `hangar-backend`). Then run `install` again. |
 | `Docker … was installed and is kept; Hangar was not installed.` | Only Docker was added. Fix the cause shown above it, then run `install` again. |
 | `Hangar … is installed but was not healthy after … s` (exit code 5) | Not a failure: wait (`sudo docker compose -p hangar logs -f backend`), `sudo /opt/hangar/bin/install.sh status` until `Health: OK`, then `sudo /opt/hangar/bin/install.sh token`. Next time on a slow machine: `--timeout 3600`. |
 | `status`: `Service: failed` | See "What `status` says". With `Health: OK`, run `status` with `sudo`: it starts the service again. |

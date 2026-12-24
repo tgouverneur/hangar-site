@@ -64,7 +64,7 @@
     ]
   },
   "hangar-deploiement": {
-    "commit": "258ab55288",
+    "commit": "afe9c8863e",
     "branche": "main",
     "modifie": false,
     "fichiers": [
@@ -91,13 +91,13 @@
     ]
   },
   "hangar-deploiement (installer)": {
-    "commit": "258ab55288",
+    "commit": "afe9c8863e",
     "branche": "main",
     "modifie": false,
     "fichiers": [
       {
         "chemin": "vm/install.sh",
-        "sha256": "0f937f6bdd183b3067f317e7852d796663c8ea5a326853889ad87b60fb08647c"
+        "sha256": "289c509a3b0f6e431482397682aead4124b99fcb6ce67491c7cfa24678dbebf9"
       }
     ]
   }
