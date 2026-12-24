@@ -4,7 +4,7 @@ import { remarkHangar } from './src/lib/markdown.mjs';
 import { SITE_URL } from './src/lib/site.mjs';
 
 export default defineConfig({
-  // Domain not decided yet (D-030, D-034): HANGAR_SITE_URL, local preview address by default.
+  // HANGAR_SITE_URL: https://hangar.espix.net when published (D-040), local preview address by default.
   site: SITE_URL,
   output: 'static',
   trailingSlash: 'ignore',

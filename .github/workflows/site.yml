@@ -1,8 +1,8 @@
 # Checks of the Hangar site (X-012, X-013, X-016): build, copies, links and addresses, then the Playwright tests of the
-# pages. Written and tried locally; NOT published (D-034). This workflow publishes nothing: the site is published by the
+# pages. This workflow publishes nothing: the site is published (GitHub Pages, https://hangar.espix.net, D-040) by the
 # release pipeline of hangar-deploiement (.github/workflows/release.yml, step publication/site.sh), which builds it with
 # the installer and the versions file of the release, and only when the repository variable HANGAR_PUBLIER is "oui".
-# The domain of the site is to be decided (D-030): repository variable HANGAR_SITE_URL.
+# Address of the site: repository variable HANGAR_SITE_URL of hangar-deploiement (https://hangar.espix.net).
 name: site
 
 on:

@@ -1,8 +1,12 @@
 # hangar-site
 
 The web site of Hangar (X-012, X-013, X-015, D-030): a static site built by Astro, in English, on the Hangar design
-system, light and dark. **Not published anywhere yet** (D-034): it is built and seen in local preview only; the domain is
-to be decided.
+system, light and dark. Published at <https://hangar.espix.net/> (GitHub Pages, D-040), by the release workflow of
+`hangar-deploiement`.
+
+```sh
+git clone https://github.com/tgouverneur/hangar-site.git
+```
 
 | Address | What |
 |---|---|
@@ -32,7 +36,7 @@ Build variables:
 
 | Variable | Default | Use |
 |---|---|---|
-| `HANGAR_SITE_URL` | `http://127.0.0.1:4321` | Address of the site, used in the commands of the guides, `/install-hangar.md` and `/llms.txt`. Domain to be decided. |
+| `HANGAR_SITE_URL` | `http://127.0.0.1:4321` | Address of the site, used in the commands of the guides, `/install-hangar.md` and `/llms.txt`. The published site uses `https://hangar.espix.net`. |
 | `HANGAR_PUBLICATION_DIR` | (none) | Output folder of a release (`install.sh`, `install.sh.sha256`, `versions.json`): served at `/install.sh` and `/releases/versions.json`. |
 | `HANGAR_FRONTEND_DIR` | `../hangar-frontend` | Source of the design system (tokens, fonts, logo). |
 | `HANGAR_DEPLOIEMENT_DIR` | `../hangar-deploiement` | Source of the chart (values, notes, refusals) and of the list of forbidden words. |
@@ -81,13 +85,14 @@ builds a throw-away stack `captures`, loads the demo data (fictitious range only
 back. The commits it installs are set by `HANGAR_CAPTURES_DEPLOIEMENT`, `HANGAR_CAPTURES_BACKEND` and
 `HANGAR_CAPTURES_FRONTEND`. Review the images (`git diff --stat docs/images`) before committing them.
 
-## Publication (not done, D-034)
+## Publication (D-040, D-041)
 
 `.github/workflows/site.yml` only checks the site: it builds with `outils/construire-pages.sh` and runs the tests; it
 publishes nothing. The site is published by the release pipeline of `hangar-deploiement` (`.github/workflows/release.yml`,
 step `publication/site.sh`), which builds it with the chart and the installer of the release (`HANGAR_SITE_STRICT=1`),
-adds the installer and the versions file of the release, and deploys it to GitHub Pages only when the repository
-variable `HANGAR_PUBLIER` is `oui` (otherwise `Publishing is disabled (D-034).`). `.nojekyll` makes Pages serve the `.md` files as they are.
+adds the installer and the versions file of the release, and deploys it to GitHub Pages (`https://hangar.espix.net`,
+Pages of `hangar-deploiement`) only when the repository variable `HANGAR_PUBLIER` is `oui` (otherwise
+`Publishing is disabled (D-034).`). `.nojekyll` makes Pages serve the `.md` files as they are.
 
 ## Where things are
 

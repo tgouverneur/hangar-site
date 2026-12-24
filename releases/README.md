@@ -9,4 +9,5 @@ Place of the public versions file and of the notes of each version (RG-INSTALLAT
 - `notes/<X.Y.Z>.md`: the notes of a version, in Markdown, shown at `/releases/<X.Y.Z>` (the `notes` address of the
   versions file). Write them in the same change as the version tag.
 
-Nothing is here yet: no version of Hangar is published (D-034).
+The first public version is 0.1.0 (D-041); its notes go in `notes/0.1.0.md` with its tag. The published file is served at
+<https://hangar.espix.net/releases/versions.json>, the default address read by Hangar and by the VM installer.

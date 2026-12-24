@@ -19,10 +19,11 @@ certificate, never by Hangar itself.
 - PostgreSQL 17 or later, with an empty database and a user that owns it. The chart creates neither.
 - Somewhere to store the files of the components: an S3 bucket and its access keys (AWS S3, MinIO, or any S3 service), or a
   volume in `ReadWriteMany` mode that every server replica can mount.
-- The registry that holds the `hangar-backend` and `hangar-frontend` images of version {{VERSION}}. No public registry is
-  configured yet: you must set `image.registry`, the part of the image address before the image name (for
-  `registry.example.org/hangar/hangar-backend:{{VERSION}}`, it is `registry.example.org/hangar`). The chart itself has
-  another address, `oci://<host>/charts/hangar`: the versions file gives both (`images` and `chart.reference` of each
+- Access to the `hangar-backend` and `hangar-frontend` images of version {{VERSION}}. They are published at
+  `ghcr.io/tgouverneur/hangar`, the default of `image.registry`; to use a mirror, set `image.registry` to the part of the
+  image address before the image name (for `registry.example.org/hangar/hangar-backend:{{VERSION}}`, it is
+  `registry.example.org/hangar`). The chart itself has another address, `oci://ghcr.io/tgouverneur/charts/hangar` for the
+  public releases: the versions file gives both (`images` and `chart.reference` of each
   release). The versions file is the one your release came with; this site serves one under `/releases/versions.json`.
   If the registry uses a private certificate authority, the nodes' container runtime must trust it, and Helm needs
   `--ca-file <authority file>`. To check that the nodes can pull the images, pull one on a node with its runtime:
@@ -69,8 +70,6 @@ Secret with a `keys.json` entry and set `secrets.keys.existingSecret`.
 Save this as `values.yaml` and change the host names, the class of your Ingress and the name of your certificate issuer:
 
 ```yaml
-image:
-  registry: registry.example.org/hangar
 database:
   host: postgres.example.org
   existingSecret: hangar-db
@@ -98,7 +97,7 @@ The values you are most likely to change:
 
 | Value | Default | What it does |
 |---|---|---|
-| `image.registry` | (none) | Where the images are, before the image name (`registry.example.org/hangar`). Required. |
+| `image.registry` | `ghcr.io/tgouverneur/hangar` | Where the images are, before the image name (a mirror: `registry.example.org/hangar`). |
 | `database.host` | (none) | Host of your PostgreSQL database. Required. |
 | `database.port`, `database.name`, `database.user` | `5432`, `hangar`, `hangar` | Where to connect. |
 | `database.existingSecret` | (none) | Secret with the password, key `password`. Required. |
@@ -129,10 +128,11 @@ The values you are most likely to change:
 
 image:
   # Where the images are, without the image name: the images are <registry>/hangar-backend:<version> and
-  # <registry>/hangar-frontend:<version>. Required (no public registry yet). Example: registry.example.org/hangar
-  # This is not the address of the chart (oci://<host>/charts/hangar): both are given in the versions file.
+  # <registry>/hangar-frontend:<version>. The default is where Hangar publishes its images; set your own registry
+  # (a mirror, for example registry.example.org/hangar) if your cluster cannot reach ghcr.io.
+  # This is not the address of the chart (oci://ghcr.io/tgouverneur/charts/hangar): both are given in the versions file.
   # A registry with a private certificate authority: the nodes' container runtime must trust it.
-  registry: ""
+  registry: ghcr.io/tgouverneur/hangar
   backend:
     repository: hangar-backend
     # Defaults to the chart's appVersion (the Hangar version).
@@ -303,7 +303,7 @@ tests:
 ## 4. Install the chart {#install}
 
 ```sh
-helm install hangar oci://registry.example.org/charts/hangar --version {{VERSION}} \
+helm install hangar oci://ghcr.io/tgouverneur/charts/hangar --version {{VERSION}} \
   --namespace hangar -f values.yaml
 ```
 

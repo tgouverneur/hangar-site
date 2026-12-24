@@ -5,9 +5,9 @@ screens: []
 order: 30
 ---
 
-Hangar reads a public versions file to tell its administrators that a new version is out. It sends nothing about your
-installation when it does: a plain download, without any identifier. You can change its address, or turn it off, in the
-setup assistant.
+Hangar reads a public versions file (by default `https://hangar.espix.net/releases/versions.json`) to tell its
+administrators that a new version is out. It sends nothing about your installation when it does: a plain download, without
+any identifier. You can change its address, or turn it off, in the setup assistant.
 
 A new version may migrate the database when it starts. An older version then refuses to start on that database, so the way
 back always goes through a backup of the database taken before the upgrade.
@@ -106,7 +106,7 @@ pg_dump --format=custom --file=hangar-before-upgrade.dump \
 Then upgrade the release, with the same values file:
 
 ```sh
-helm upgrade hangar oci://registry.example.org/charts/hangar --version <new version> \
+helm upgrade hangar oci://ghcr.io/tgouverneur/charts/hangar --version <new version> \
   --namespace hangar -f values.yaml
 ```
 
@@ -145,7 +145,7 @@ metadata:
   namespace: hangar
 spec:
   interval: 12h
-  url: oci://registry.example.org/charts/hangar
+  url: oci://ghcr.io/tgouverneur/charts/hangar
   ref:
     semver: ">=1.0.0 <2.0.0"
 ---

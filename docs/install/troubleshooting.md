@@ -113,7 +113,7 @@ kubectl -n hangar logs -l app.kubernetes.io/component=backend --tail=100
 - `docker.portRange must be written first-last, for example 18000-18019.`
 - `docker.portRange must be two ports between 1024 and 65535, the first not above the last.`
 - `docker.portRange holds 100 ports at most.`
-- `Set image.registry: no public registry is configured yet.`
+- `Set image.registry: the registry that holds the Hangar images.`
 - `Put the database password in a Secret and set database.existingSecret.`
 - `Set database.host: Hangar needs your PostgreSQL 17 database.`
 - `Put the S3 keys in a Secret (keys accessKey and secretKey) and set storage.s3.existingSecret.`

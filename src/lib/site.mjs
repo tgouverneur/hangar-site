@@ -27,7 +27,7 @@ function versionDeLaPublication() {
 export const VERSION = versionDeLaPublication() ?? String(chart.appVersion ?? chart.version);
 /** Lowest Kubernetes version the chart accepts, as "1.29". */
 export const KUBE_VERSION = (String(chart.kubeVersion ?? '').match(/(\d+\.\d+)/) || [, '?'])[1];
-/** Address of the site. Domain to be decided (D-030, D-034): the local preview address until then. */
+/** Address of the site: HANGAR_SITE_URL (https://hangar.espix.net when published, D-040), local preview address by default. */
 export const SITE_URL = (process.env.HANGAR_SITE_URL || 'http://127.0.0.1:4321').replace(/\/+$/, '');
 
 /** Release files present in this build (outils/preparer.mjs). */

@@ -41,7 +41,7 @@ const formats = ['maven', 'apt', 'raw', 'docker', 'npm', 'pypi', 'helm'];
           <h3>Install on Kubernetes</h3>
           <p>The official Helm chart runs the servers and the screens, two replicas each, on your cluster.</p>
           <p class="needs"><strong>You need:</strong> Kubernetes {KUBE_VERSION} or later, an Ingress with a certificate, PostgreSQL 17 or later, an S3 bucket or a shared volume.</p>
-          <div class="cmd copyable"><pre><code>helm install hangar oci://registry.example.org/charts/hangar --version {VERSION} -f values.yaml</code></pre></div>
+          <div class="cmd copyable"><pre><code>helm install hangar oci://ghcr.io/tgouverneur/charts/hangar --version {VERSION} -f values.yaml</code></pre></div>
           <a class="btn btn-primary" href="/install/kubernetes">Kubernetes guide</a>
         </article>
         <article class="path-card">

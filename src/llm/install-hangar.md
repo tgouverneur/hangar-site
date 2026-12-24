@@ -41,7 +41,7 @@ In both cases, the installation ends with a **setup token**. The person then fin
 2. The host name clients will use (for example `hangar.example.org`), already in DNS or about to be.
 3. Where the release files are: the address of the versions file (`versions.json`). It names the images and the chart.
    Ask for an image registry only if the one in the versions file cannot be reached from the target (see "Release
-   files and registry" below). No public address is configured yet.
+   files and registry" below). The public versions file is {{SITE_URL}}/releases/versions.json.
 4. Whether the registry or the site use a private certificate authority: if so, its certificate file (PEM).
 5. VM only: is this the machine to install on, and may the installer install Docker if it is missing?
 6. Kubernetes only: the namespace (default `hangar`); the PostgreSQL host, port, database, user, and the password (the
@@ -127,7 +127,7 @@ Two addresses, never mixed up:
   `image.registry` (Helm chart): the same value, always `<host[:port]>/<path>`, without `https://` and without the image
   name. The VM pulls `<registry>/hangar-backend`, `<registry>/hangar-frontend`, `<registry>/postgres` and
   `<registry>/proxy`; the chart pulls the first two.
-- **The chart**: `chart.reference` of the versions file, for example `oci://registry.example.org/charts/hangar`, used as is
+- **The chart**: `chart.reference` of the versions file, for example `oci://ghcr.io/tgouverneur/charts/hangar`, used as is
   by `helm install`, with `--version` = the Hangar version.
 
 **Check that the target reaches the registry**, the way it will pull the images:
@@ -426,8 +426,6 @@ uninstall. Tell the person to keep a copy of it in a safe place.
 A minimal `values.yaml` with a TLS Secret you created (no cert-manager), S3 storage and ingress-nginx:
 
 ```yaml
-image:
-  registry: registry.example.org/hangar
 database:
   host: postgres.example.org
   existingSecret: hangar-db
@@ -468,10 +466,11 @@ The complete values file of the chart, with every value and its comment:
 
 image:
   # Where the images are, without the image name: the images are <registry>/hangar-backend:<version> and
-  # <registry>/hangar-frontend:<version>. Required (no public registry yet). Example: registry.example.org/hangar
-  # This is not the address of the chart (oci://<host>/charts/hangar): both are given in the versions file.
+  # <registry>/hangar-frontend:<version>. The default is where Hangar publishes its images; set your own registry
+  # (a mirror, for example registry.example.org/hangar) if your cluster cannot reach ghcr.io.
+  # This is not the address of the chart (oci://ghcr.io/tgouverneur/charts/hangar): both are given in the versions file.
   # A registry with a private certificate authority: the nodes' container runtime must trust it.
-  registry: ""
+  registry: ghcr.io/tgouverneur/hangar
   backend:
     repository: hangar-backend
     # Defaults to the chart's appVersion (the Hangar version).
@@ -640,12 +639,12 @@ tests:
 ### Commands
 
 The chart address and version come from the versions file (section 2: `chart.reference` and `chart.version` of the
-release, here `oci://registry.example.org/charts/hangar`; its address is the one given by the person, or
+release, here `oci://ghcr.io/tgouverneur/charts/hangar`; its address is the one given by the person, or
 {{SITE_URL}}/releases/versions.json). Without a person, `HANGAR_INSTALL_CHART` replaces `chart.reference` when it is
 set. Add `--ca-file ca.pem` if the registry of the chart uses a private certificate authority:
 
 ```sh
-helm install hangar oci://registry.example.org/charts/hangar --version {{VERSION}} --namespace hangar -f values.yaml
+helm install hangar oci://ghcr.io/tgouverneur/charts/hangar --version {{VERSION}} --namespace hangar -f values.yaml
 kubectl -n hangar rollout status deployment/hangar-backend --timeout=30m
 kubectl -n hangar rollout status deployment/hangar-frontend
 helm test hangar --namespace hangar --hide-notes
@@ -705,7 +704,7 @@ If the chart refuses the values, nothing is created, and the message names the v
 - `docker.portRange must be written first-last, for example 18000-18019.`
 - `docker.portRange must be two ports between 1024 and 65535, the first not above the last.`
 - `docker.portRange holds 100 ports at most.`
-- `Set image.registry: no public registry is configured yet.`
+- `Set image.registry: the registry that holds the Hangar images.`
 - `Put the database password in a Secret and set database.existingSecret.`
 - `Set database.host: Hangar needs your PostgreSQL 17 database.`
 - `Put the S3 keys in a Secret (keys accessKey and secretKey) and set storage.s3.existingSecret.`
@@ -800,6 +799,6 @@ version before the last update, and loses what changed since. `sudo /opt/hangar/
 time. `sudo /opt/hangar/bin/install.sh uninstall` removes Hangar and keeps data, configuration and backups.
 
 Kubernetes: back up the database (`pg_dump --format=custom`) before
-`helm upgrade hangar oci://registry.example.org/charts/hangar --version <new> --namespace hangar -f values.yaml`. Going
+`helm upgrade hangar oci://ghcr.io/tgouverneur/charts/hangar --version <new> --namespace hangar -f values.yaml`. Going
 back needs that backup: the previous version refuses a migrated database. `helm uninstall hangar --namespace hangar` keeps
 the database, the bucket and the Secret `hangar-keys`.

@@ -20,8 +20,9 @@ address of Hangar and the setup token. The same script updates, backs up, rolls 
 - Ports 80 and 443 free, and the ports of the docker repositories (18000 to 18019 by default). This prints only its
   header line when they are all free: `sudo ss -ltnp '( sport = :80 or sport = :443 or ( sport >= :18000 and sport <= :18019 ) )'`.
 - A host name that clients use to reach the machine, for example `hangar.example.org`, already in your DNS.
-- Root access (`sudo`), and access to the versions file and to the image registry. No public address is configured yet:
-  give the versions file with `--versions-url`; the registry is the one the versions file names, unless you give another
+- Root access (`sudo`), and access to the versions file and to the image registry. The public versions file is
+  {{SITE_URL}}/releases/versions.json (`--versions-url` for another one); the registry is the one the versions file names
+  (`ghcr.io/tgouverneur/hangar` for the public releases), unless you give another
   one with `--registry <host[:port]>/<path>`: the part of the image address before `hangar-backend` (for
   `registry.example.org/hangar/hangar-backend`, it is `registry.example.org/hangar`), the same value as `image.registry`
   of the Helm chart. If the registry or the site use a private certificate authority, add it to the system's trusted
