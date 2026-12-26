@@ -72,6 +72,14 @@ refused, and the previous one stays in place.
 - `--to: use X.Y.Z.`
 - `No address for the versions file: use --versions-url <url>.`
 - `Cannot read the versions file at <…>: <…>.`
+- `The versions file lists no stable version.`
+- `Hangar <…> is not in the versions file.`
+- `Hangar <…> is older than the installed version (<…>).`
+- `Update to <…> first.`
+- `The versions file has no image '<…>' with a sha256 digest for <…>.`
+- `Invalid image reference in the versions file: <…>`
+- `Invalid installer address in the versions file.`
+- `Invalid installer checksum in the versions file.`
 - `Hangar is already installed (version <…>). Use 'update' or 'uninstall'.`
 - `systemd is not running on this machine.`
 - `Unsupported system <…> <…> (<…>). Supported: Debian 12, 13; Ubuntu 22.04, 24.04 (amd64, arm64).`
@@ -89,6 +97,8 @@ refused, and the previous one stays in place.
 - `No update request.`
 - `Refused update request: <…>.`
 - `Hangar is not installed. Use 'install'.`
+- `This version needs PostgreSQL <…>; see <…>.`
+- `The installer of Hangar <…> could not be downloaded or its checksum is wrong. Nothing was changed.`
 - `Backup failed: <…>. Nothing was changed.`
 - `Hangar is not installed.`
 - `Nothing to roll back to.`

@@ -22,7 +22,9 @@ certificate, never by Hangar itself.
 - Access to the `hangar-backend` and `hangar-frontend` images of version {{VERSION}}. They are published at
   `ghcr.io/tgouverneur/hangar`, the default of `image.registry`; to use a mirror, set `image.registry` to the part of the
   image address before the image name (for `registry.example.org/hangar/hangar-backend:{{VERSION}}`, it is
-  `registry.example.org/hangar`). The chart itself has another address, `oci://ghcr.io/tgouverneur/charts/hangar` for the
+  `registry.example.org/hangar`). The chart pulls each image by its tag and its sha256 digest
+  (`hangar-backend:{{VERSION}}@sha256:…`): the nodes run exactly the images published with this version, and a mirror
+  keeps the digests. The chart itself has another address, `oci://ghcr.io/tgouverneur/charts/hangar` for the
   public releases: the versions file gives both (`images` and `chart.reference` of each
   release). The versions file is the one your release came with; this site serves one under `/releases/versions.json`.
   If the registry uses a private certificate authority, the nodes' container runtime must trust it, and Helm needs
@@ -98,6 +100,8 @@ The values you are most likely to change:
 | Value | Default | What it does |
 |---|---|---|
 | `image.registry` | `ghcr.io/tgouverneur/hangar` | Where the images are, before the image name (a mirror: `registry.example.org/hangar`). |
+| `image.backend.digest`, `image.frontend.digest` | the digests of version {{VERSION}} | sha256 digest of each image. Set to `""` to pull by tag only. A tag other than {{VERSION}} (`image.backend.tag`) is pulled by tag. |
+| `docker.relay.image` | official nginx, pinned by digest | Image of the TLS relay of the docker ports (a mirror of nginx, for example). |
 | `database.host` | (none) | Host of your PostgreSQL database. Required. |
 | `database.port`, `database.name`, `database.user` | `5432`, `hangar`, `hangar` | Where to connect. |
 | `database.existingSecret` | (none) | Secret with the password, key `password`. Required. |
@@ -133,13 +137,19 @@ image:
   # This is not the address of the chart (oci://ghcr.io/tgouverneur/charts/hangar): both are given in the versions file.
   # A registry with a private certificate authority: the nodes' container runtime must trust it.
   registry: ghcr.io/tgouverneur/hangar
+  # Each image is pulled as <registry>/<repository>:<tag>@<digest>. The published chart sets the sha256 digest of the
+  # images published with it, so that the nodes run exactly those images; a mirror keeps the same digests. Set a digest
+  # to "" to pull by tag only. Setting a tag other than the chart's version leaves the published digest out by itself.
   backend:
     repository: hangar-backend
     # Defaults to the chart's appVersion (the Hangar version).
     tag: ""
+    # sha256:<64 hex digits>, or "" (pulled by tag).
+    digest: ""
   frontend:
     repository: hangar-frontend
     tag: ""
+    digest: ""
   pullPolicy: IfNotPresent
   # Names of existing image pull Secrets.
   pullSecrets: []
@@ -261,6 +271,9 @@ docker:
     # need "insecure-registries".
     secretName: ""
   relay:
+    # Official nginx image. The published chart pins it by digest (docker.io/library/nginx:<tag>@sha256:…), the image
+    # the VM installer uses as its proxy. Another address (a mirror, for example) can be set here, with or without a
+    # digest.
     image: nginx:1.28.0
     resources:
       requests:

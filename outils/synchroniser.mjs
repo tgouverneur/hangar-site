@@ -165,6 +165,42 @@ function commandeJeton() {
     .replaceAll('{{ .Release.Name }}', 'hangar');
 }
 
+// Every refusal of the installer, in the order of the file: the message of each die "…", refuse_update "…",
+// problems+=("…") and VERSIONS_ERROR="…" of the shell, and of each fail("…") / fail(f"…") of its Python blocks (the
+// versions file is read in Python). Shell variables and Python {expressions} are shown as <…>. A call whose message is
+// only variables relays a message listed where it is made, and is skipped; so are the messages of the internal action
+// "render". Any other call whose message is not one literal string on its line is an error: a refusal of the installer
+// is never missing from the lists of the guides (troubleshooting, /install-hangar.md).
+function refusInstalleur() {
+  const messages = [];
+  const nonLus = [];
+  const shell = (t) => {
+    let r = t.replace(/\$\(\([^)]*\)\)/g, '<…>');
+    while (/\$\{[^{}]*\}/.test(r)) r = r.replace(/\$\{[^{}]*\}/g, '<…>');
+    return r.replace(/\$\([^)]*\)/g, '<…>').replace(/\$[A-Za-z_][A-Za-z0-9_]*/g, '<…>').replace(/\$[0-9]/g, '<…>');
+  };
+  const python = (t) => t.replace(/\{[^{}]*\}/g, '<…>');
+  const APPEL = /(\bdie [0-9] |\brefuse_update |problems\+=\(|\bVERSIONS_ERROR=|\bfail\((f?))/g;
+  (installeur || '').split('\n').forEach((ligne, i) => {
+    if (/^\s*#/.test(ligne) || /^\s*def fail\(/.test(ligne) || /^\s*(die|refuse_update)\(\) \{/.test(ligne)) return;
+    for (const m of ligne.matchAll(APPEL)) {
+      const suite = ligne.slice(m.index + m[0].length);
+      const lit = suite.match(/^"((?:[^"\\]|\\.)*)"/);
+      if (m[1] === 'VERSIONS_ERROR=' && suite.startsWith('""')) continue; // reset
+      if (!lit) {
+        nonLus.push(`install.sh:${i + 1}: refusal whose message is not a literal string: ${ligne.trim().slice(0, 120)}`);
+        continue;
+      }
+      const message = m[1].startsWith('fail(') && m[2] === 'f' ? python(lit[1]) : m[1].startsWith('fail(') ? lit[1] : shell(lit[1]);
+      // Messages made only of variables relay another message; those of "render" say nothing to a reader.
+      if (message.replace(/<…>/g, '').trim().length <= 2 || message.startsWith('render:')) continue;
+      messages.push(message);
+    }
+  });
+  return { messages: [...new Set(messages)], nonLus };
+}
+if (installeur) erreurs.push(...refusInstalleur().nonLus);
+
 const GENERATEURS = {
   'chart-values': () => (valeurs ? '```yaml\n' + valeurs.replace(/\n*$/, '\n') + '```' : null),
   // Refusals of the chart (fail "…" of its templates), in the order of the templates.
@@ -178,20 +214,8 @@ const GENERATEURS = {
     const m = (installeur || '').match(/usage\(\) \{\n\s*cat <<'EOF'\n([\s\S]*?)\nEOF/);
     return m ? '```text\n' + m[1] + '\n```' : null;
   },
-  // Refusals and failures of the installer (die "…", problems found by the checks, versions file), variables as <…>.
-  'installer-errors': () => {
-    if (!installeur) return null;
-    const variables = (t) => {
-      let r = t.replace(/\$\(\([^)]*\)\)/g, '<…>');
-      while (/\$\{[^{}]*\}/.test(r)) r = r.replace(/\$\{[^{}]*\}/g, '<…>');
-      return r.replace(/\$\([^)]*\)/g, '<…>').replace(/\$[A-Za-z_][A-Za-z0-9_]*/g, '<…>').replace(/\$[0-9]/g, '<…>');
-    };
-    const messages = [...installeur.matchAll(/(?:die [0-9] |problems\+=\(|VERSIONS_ERROR=)"((?:[^"\\]|\\.)*)"/g)]
-      .map((m) => variables(m[1]))
-      // Messages made only of a variable, and those of the internal action "render", say nothing to a reader.
-      .filter((m) => m.replace(/<…>/g, '').trim().length > 2 && !m.startsWith('render:'));
-    return [...new Set(messages)].map((m) => `- \`${m}\``).join('\n');
-  },
+  // Refusals and failures of the installer, variables as <…> (refusInstalleur below).
+  'installer-errors': () => (installeur ? refusInstalleur().messages.map((m) => `- \`${m}\``).join('\n') : null),
   'token-command': () => {
     const c = commandeJeton();
     return c ? '```sh\n' + c + '\n```' : null;

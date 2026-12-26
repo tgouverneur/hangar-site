@@ -27,8 +27,10 @@ To go to a given version rather than the latest stable one, add `--to 1.2.0`.
 
 The update runs these steps. Hangar keeps running until the new version is downloaded and checked:
 
-1. It reads the versions file and refuses a version that is unknown, older than or equal to the installed one, or that
-   cannot be reached directly from it (`Update to <version> first.`).
+1. It reads the versions file and refuses a version that is unknown, older than the installed one, or that cannot be
+   reached directly from it (`Update to <version> first.`). If the installed version is already the one asked for, or
+   the latest one when none is asked for, it says `Hangar <version> is already up to date.`, changes nothing and ends
+   with code 0.
 2. It downloads the new images and the installer of the new version, and checks their SHA-256 against the versions file.
 3. It shows a maintenance page and stops the server: the API and the repositories answer 503 with `Retry-After: 30`.
 4. It backs up the database, `/etc/hangar` (settings, keys), the certificate and the description of the running version,

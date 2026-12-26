@@ -125,7 +125,10 @@ Two addresses, never mixed up:
 - **The image registry**: what comes before the image name. For a backend image `registry.example.org/hangar/hangar-backend:{{VERSION}}`,
   the image registry is `registry.example.org/hangar`. This is the value of `--registry` (VM installer) and of
   `image.registry` (Helm chart): the same value, always `<host[:port]>/<path>`, without `https://` and without the image
-  name. The VM and the chart pull `<registry>/hangar-backend` and `<registry>/hangar-frontend`. The VM also runs
+  name. The VM and the chart pull `<registry>/hangar-backend` and `<registry>/hangar-frontend`, by tag and sha256
+  digest (the chart carries the digests of its version: `image.backend.digest`, `image.frontend.digest`; set one to
+  `""` only to pull by tag, a tag other than the chart's version is pulled by tag). The chart's TLS relay of the docker
+  ports (`docker.relay.image`) is the official nginx image, also pinned by digest. The VM also runs
   PostgreSQL and nginx: those are the official images of Docker Hub (`docker.io/library/postgres`,
   `docker.io/library/nginx`), pulled by the sha256 digest the versions file gives; `--registry` does not change them, so
   a VM also needs to reach Docker Hub.
@@ -474,13 +477,19 @@ image:
   # This is not the address of the chart (oci://ghcr.io/tgouverneur/charts/hangar): both are given in the versions file.
   # A registry with a private certificate authority: the nodes' container runtime must trust it.
   registry: ghcr.io/tgouverneur/hangar
+  # Each image is pulled as <registry>/<repository>:<tag>@<digest>. The published chart sets the sha256 digest of the
+  # images published with it, so that the nodes run exactly those images; a mirror keeps the same digests. Set a digest
+  # to "" to pull by tag only. Setting a tag other than the chart's version leaves the published digest out by itself.
   backend:
     repository: hangar-backend
     # Defaults to the chart's appVersion (the Hangar version).
     tag: ""
+    # sha256:<64 hex digits>, or "" (pulled by tag).
+    digest: ""
   frontend:
     repository: hangar-frontend
     tag: ""
+    digest: ""
   pullPolicy: IfNotPresent
   # Names of existing image pull Secrets.
   pullSecrets: []
@@ -602,6 +611,9 @@ docker:
     # need "insecure-registries".
     secretName: ""
   relay:
+    # Official nginx image. The published chart pins it by digest (docker.io/library/nginx:<tag>@sha256:…), the image
+    # the VM installer uses as its proxy. Another address (a mirror, for example) can be set here, with or without a
+    # digest.
     image: nginx:1.28.0
     resources:
       requests:
@@ -768,6 +780,14 @@ Every refusal of the installer:
 - `--to: use X.Y.Z.`
 - `No address for the versions file: use --versions-url <url>.`
 - `Cannot read the versions file at <…>: <…>.`
+- `The versions file lists no stable version.`
+- `Hangar <…> is not in the versions file.`
+- `Hangar <…> is older than the installed version (<…>).`
+- `Update to <…> first.`
+- `The versions file has no image '<…>' with a sha256 digest for <…>.`
+- `Invalid image reference in the versions file: <…>`
+- `Invalid installer address in the versions file.`
+- `Invalid installer checksum in the versions file.`
 - `Hangar is already installed (version <…>). Use 'update' or 'uninstall'.`
 - `systemd is not running on this machine.`
 - `Unsupported system <…> <…> (<…>). Supported: Debian 12, 13; Ubuntu 22.04, 24.04 (amd64, arm64).`
@@ -785,6 +805,8 @@ Every refusal of the installer:
 - `No update request.`
 - `Refused update request: <…>.`
 - `Hangar is not installed. Use 'install'.`
+- `This version needs PostgreSQL <…>; see <…>.`
+- `The installer of Hangar <…> could not be downloaded or its checksum is wrong. Nothing was changed.`
 - `Backup failed: <…>. Nothing was changed.`
 - `Hangar is not installed.`
 - `Nothing to roll back to.`
@@ -795,7 +817,8 @@ Every refusal of the installer:
 
 ## 7. Later: upgrade and uninstall
 
-VM: `sudo /opt/hangar/bin/install.sh update` (latest stable version) or `update --to X.Y.Z`. It backs up the database and
+VM: `sudo /opt/hangar/bin/install.sh update` (latest stable version) or `update --to X.Y.Z`. When Hangar already runs
+that version, it says `Hangar <version> is already up to date.` (code 0) and changes nothing. Otherwise it backs up the database and
 the configuration, updates, and rolls back by itself if the new version is not healthy within the time limit (600 s,
 or the `--update-timeout` given at installation; exit code 3). `sudo /opt/hangar/bin/install.sh rollback` goes back to the
 version before the last update, and loses what changed since. `sudo /opt/hangar/bin/install.sh backup` backs up at any
