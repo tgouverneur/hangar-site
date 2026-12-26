@@ -9,7 +9,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SITE_URL, VERSION } from '../src/lib/site.mjs';
+import { SITE_URL, SOURCE_URL, VERSION } from '../src/lib/site.mjs';
 
 const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.resolve(process.argv[2] || path.join(racine, 'dist'));
@@ -49,7 +49,8 @@ for (const f of fichiers) {
       const url = m[2].trim();
       if (!url || url.startsWith('data:') || url.startsWith('mailto:')) continue;
       if (/^[a-z][a-z0-9+.-]*:/i.test(url) || url.startsWith('//')) {
-        if (!url.startsWith(SITE_URL + '/') && url !== SITE_URL) erreurs.push(`${rel(f)}: address outside the site: ${url}`);
+        const source = url.startsWith(SOURCE_URL + '/hangar-'); // published repositories (D-040)
+        if (!source && !url.startsWith(SITE_URL + '/') && url !== SITE_URL) erreurs.push(`${rel(f)}: address outside the site: ${url}`);
         continue;
       }
       if (url.startsWith('#')) {

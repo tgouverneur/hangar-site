@@ -30,6 +30,18 @@ export const KUBE_VERSION = (String(chart.kubeVersion ?? '').match(/(\d+\.\d+)/)
 /** Address of the site: HANGAR_SITE_URL (https://hangar.espix.net when published, D-040), local preview address by default. */
 export const SITE_URL = (process.env.HANGAR_SITE_URL || 'http://127.0.0.1:4321').replace(/\/+$/, '');
 
+/** Where the source code is published (D-040): HANGAR_SOURCE_URL, the GitHub account by default. Links to its hangar-*
+ * repositories are the only addresses outside the site that the site may link to (outils/verifier-site.mjs). */
+export const SOURCE_URL = (process.env.HANGAR_SOURCE_URL || 'https://github.com/tgouverneur').replace(/\/+$/, '');
+/** The published repositories, in reading order. */
+export const SOURCES = [
+  { nom: 'hangar-backend', texte: 'The server: Java, Spring Boot, PostgreSQL.' },
+  { nom: 'hangar-frontend', texte: 'The web interface: Angular.' },
+  { nom: 'hangar-contrats', texte: 'The API contracts (OpenAPI) shared by the server and the interface.' },
+  { nom: 'hangar-deploiement', texte: 'Docker Compose, the Helm chart, the VM installer and the release workflow.' },
+  { nom: 'hangar-site', texte: 'This site and the documentation.' },
+].map((d) => ({ ...d, url: `${SOURCE_URL}/${d.nom}` }));
+
 /** Release files present in this build (outils/preparer.mjs). */
 export const INSTALLER_SERVED = fs.existsSync(path.join(RACINE, 'public/install.sh'));
 export const VERSIONS_FILE = (() => {

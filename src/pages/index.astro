@@ -2,7 +2,7 @@
 // Home page (F-INSTALLATION-028, RG-INSTALLATION-036): what Hangar is, its formats, two ways to install it.
 import Base from '../layouts/Base.astro';
 import HeroArt from '../components/HeroArt.astro';
-import { SITE_URL, VERSION, KUBE_VERSION } from '../lib/site.mjs';
+import { SITE_URL, VERSION, KUBE_VERSION, SOURCES } from '../lib/site.mjs';
 
 const formats = ['maven', 'apt', 'raw', 'docker', 'npm', 'pypi', 'helm'];
 ---
@@ -72,6 +72,18 @@ const formats = ['maven', 'apt', 'raw', 'docker', 'npm', 'pypi', 'helm'];
         <li><a href="/install/upgrade"><strong>Upgrade</strong><span>One click in Hangar on a VM, with a backup and an automatic way back; helm upgrade on Kubernetes.</span></a></li>
         <li><a href="/install/troubleshooting"><strong>Troubleshooting</strong><span>What the installer and the chart answer, and what to do.</span></a></li>
         <li><a href="/docs"><strong>Documentation</strong><span>The same documentation as in Hangar's Help menu.</span></a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="source">
+    <div class="site-wrap">
+      <h2 id="source">Source code</h2>
+      <p>Hangar is free software under the Apache License 2.0. Its source code is on GitHub.</p>
+      <ul class="links-grid">
+        {SOURCES.map((d) => (
+          <li><a href={d.url}><strong>{d.nom}</strong><span>{d.texte}</span></a></li>
+        ))}
       </ul>
     </div>
   </section>

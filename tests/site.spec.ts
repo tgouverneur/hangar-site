@@ -195,3 +195,15 @@ test('/llms.txt: first link of "Install" is the guide for assistants (R-I-33)', 
     expect((await request.get(lien[1])).status(), lien[1]).toBe(200);
   }
 });
+
+test('home page links to the five published repositories (D-040)', async ({ page }) => {
+  await page.goto('/');
+  const liens = page.locator('section[aria-labelledby="source"] a');
+  await expect(liens).toHaveCount(5);
+  const adresses = await liens.evaluateAll((a) => a.map((e) => (e as HTMLAnchorElement).getAttribute('href')));
+  for (const nom of ['hangar-backend', 'hangar-frontend', 'hangar-contrats', 'hangar-deploiement', 'hangar-site']) {
+    expect(adresses).toContain(`https://github.com/tgouverneur/${nom}`);
+  }
+  await page.locator('.site-header a', { hasText: 'Source' }).click();
+  await expect(page.locator('#source')).toBeInViewport();
+});

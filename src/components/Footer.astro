@@ -1,5 +1,5 @@
 ---
-import { VERSION } from '../lib/site.mjs';
+import { VERSION, SOURCE_URL } from '../lib/site.mjs';
 ---
 <footer class="site-footer">
   <div class="site-wrap">
@@ -8,6 +8,8 @@ import { VERSION } from '../lib/site.mjs';
       <li><a href="/install-hangar.md">Installation guide for assistants</a></li>
       <li><a href="/llms.txt">llms.txt</a></li>
       <li><a href="/docs">Documentation</a></li>
+      <li><a href="/#source">Source code</a></li>
+      <li><a href={`${SOURCE_URL}/hangar-deploiement/releases`}>Releases</a></li>
     </ul>
   </div>
 </footer>
